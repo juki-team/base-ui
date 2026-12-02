@@ -162,7 +162,7 @@ export class AppRoutes {
           return injectOrigin(origin, igu(`/courses/${key}`));
         },
         lessonView({ key, lessonIndex, page = 1 }: { key: string, lessonIndex: number, page?: number }) {
-          return injectOrigin(origin, igu(`/courses/${key}/lessons/${lessonIndex}${page ? `?page=${page}` : ''}`));
+          return injectOrigin(origin, igu(`/courses/${key}/lesson/${lessonIndex}/page/${page}`));
         },
         edit({ key }: { key: string }) {
           return injectOrigin(origin, igu(`/courses/${key}/edit`));
@@ -172,8 +172,12 @@ export class AppRoutes {
         },
       },
       profiles: {
-        view({ nickname, tab = ProfileTab.OVERVIEW }: { nickname: string, tab?: ProfileTab }) {
-          return injectOrigin(origin, igu(`/profiles/${nickname}${tab ? `?tab=${tab}` : ''}`));
+        view({ nickname, organizationKey, tab = ProfileTab.OVERVIEW }: {
+          nickname: string,
+          organizationKey: string,
+          tab?: ProfileTab
+        }) {
+          return injectOrigin(origin, igu(`/profiles/${getUserKey(nickname, organizationKey)}${tab ? `?tab=${tab}` : ''}`));
         },
       },
     };
