@@ -8,6 +8,7 @@ import { getStatistics } from './utils';
 
 export const ExternalChange = Annotation.define<boolean>();
 const TYPING_TIMOUT = 200; // ms
+const MAX_RECENT_EMITTED = 64;
 
 export interface UseCodeMirror extends ReactCodeMirrorProps {
   container?: HTMLDivElement | null;
@@ -46,6 +47,9 @@ export function useCodeMirror(props: UseCodeMirror) {
   const [ view, setView ] = useState<EditorView>();
   const [ state, setState ] = useState<EditorState>();
   const typingLatch = useState<{ current: TimeoutLatch | null }>(() => ({ current: null }))[0];
+  // Values this editor emitted recently. The parent may hand them back as `value` later than the editor moved on
+  // (it buffers the keystrokes and commits them in batches): such an echo must never overwrite newer typing.
+  const recentEmittedRef = useRef<string[]>([]);
   const pendingUpdate = useState<{ current: (() => void) | null }>(() => ({ current: null }))[0];
   // key of the document the view currently holds (not necessarily the latest prop until the swap effect runs)
   const documentKeyRef = useRef(documentKey);
@@ -104,6 +108,11 @@ export function useCodeMirror(props: UseCodeMirror) {
       
       const doc = vu.state.doc;
       const value = doc.toString();
+      const recentEmitted = recentEmittedRef.current;
+      recentEmitted.push(value);
+      if (recentEmitted.length > MAX_RECENT_EMITTED) {
+        recentEmitted.shift();
+      }
       onChange(value, vu);
     }
     if (vu.docChanged || vu.selectionSet) {
@@ -190,6 +199,7 @@ export function useCodeMirror(props: UseCodeMirror) {
       typingLatch.current = null;
     }
     pendingUpdate.current = null;
+    recentEmittedRef.current = []; // echoes of the outgoing document mean nothing for the incoming one
     cacheCurrentDocument(view, true);
     documentKeyRef.current = documentKey;
     const cached = documentKey !== undefined ? stateCacheRef.current?.get(documentKey) : undefined;
@@ -258,6 +268,10 @@ export function useCodeMirror(props: UseCodeMirror) {
     if (value === undefined) {
       return;
     }
+    if (recentEmittedRef.current.includes(value)) {
+      // our own change coming back: the document already has it (or something newer)
+      return;
+    }
     const currentValue = view ? view.state.doc.toString() : '';
     if (view && value !== currentValue) {
       const isTyping = typingLatch.current && !typingLatch.current.isDone;
@@ -268,6 +282,8 @@ export function useCodeMirror(props: UseCodeMirror) {
             changes: { from: 0, to: view.state.doc.toString().length, insert: value || '' },
             annotations: [ ExternalChange.of(true) ],
           });
+          // a real external value: what we emitted before no longer describes this document
+          recentEmittedRef.current = [];
         }
       };
       

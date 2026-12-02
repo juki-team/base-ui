@@ -140,3 +140,25 @@ export const writeCodeEditorStorage = (kind: CodeEditorStorageKind, nickname: st
   setItem(getScopedKey(kind, nickname, storeKey), value, nickname);
   touch(nickname, storeKey);
 };
+
+/**
+ * Writes the source of one file straight into the stored document, for the keystrokes still buffered when the editor
+ * leaves a document (another storeKey) or unmounts: its state no longer holds that document, so this is the only place
+ * they can go.
+ */
+export const patchStoredSource = (nickname: string, storeKey: string, fileName: string, source: string) => {
+  const stored = readJson(getScopedKey('sources', nickname, storeKey));
+  if (!stored || typeof stored !== 'object') {
+    return;
+  }
+  const file = (stored as Record<string, unknown>)[fileName];
+  if (!file || typeof file !== 'object') {
+    return;
+  }
+  writeCodeEditorStorage(
+    'sources',
+    nickname,
+    storeKey,
+    JSON.stringify({ ...(stored as Record<string, unknown>), [fileName]: { ...(file as Record<string, unknown>), source } }),
+  );
+};

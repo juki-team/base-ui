@@ -11,6 +11,7 @@ import type { CodeEditorFile, CodeEditorFiles } from './code-editor-file';
 import {
   type CodeEditorStorageKind,
   migrateLegacyCodeEditorStorage,
+  patchStoredSource,
   readCodeEditorStorage,
   writeCodeEditorStorage,
 } from './code-editor-storage';
@@ -150,6 +151,12 @@ function useSaveChunkStorage<T extends Record<string, unknown>>(
     },
     [kind, nickname, storeKey],
   );
+  // reloading or leaving the page doesn't unmount anything: write what is pending before the page goes away
+  useEffect(() => {
+    const onPageHide = () => flushRef.current();
+    window.addEventListener('pagehide', onPageHide);
+    return () => window.removeEventListener('pagehide', onPageHide);
+  }, []);
 
   return [value, setValue];
 }
@@ -169,8 +176,14 @@ const serializeTestCases = (testCases: CodeEditorTestCases) => {
 // Pending notifications are flushed right away when the editor loses focus, on run and on unmount,
 // so the parent always has the latest value before any user action outside the editor.
 const CHANGE_NOTIFICATION_DELAY = 300; // ms
+// keystrokes are committed to the state after this pause in the typing (see pendingSourceRef)
+const SOURCE_COMMIT_DELAY = 300; // ms
 
-function useDebouncedNotification<V>(value: V, notify: (value: V) => void): () => void {
+function useDebouncedNotification<V>(
+  value: V,
+  notify: (value: V) => void,
+  immediateRef?: { current: boolean },
+): () => void {
   const notifyRef = useStableRef(notify);
   const pendingRef = useRef<{ value: V } | null>(null);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -187,8 +200,14 @@ function useDebouncedNotification<V>(value: V, notify: (value: V) => void): () =
   useEffect(() => {
     pendingRef.current = { value };
     clearTimeout(timeoutRef.current);
+    if (immediateRef?.current) {
+      // a flush was asked while the latest keystrokes were still being committed: this is that value
+      immediateRef.current = false;
+      flush();
+      return;
+    }
     timeoutRef.current = setTimeout(flush, CHANGE_NOTIFICATION_DELAY);
-  }, [value, flush]);
+  }, [value, flush, immediateRef]);
 
   // never drop the last change: flush on unmount (closing a modal, switching sections...)
   useEffect(() => flush, [flush]);
@@ -480,10 +499,77 @@ function UserCodeEditorInner<T>(props: UserCodeEditorProps<T>, ref: ForwardedRef
   const onFilesChangeRef = useStableRef(onFilesChange);
   const files: CodeEditorFiles<T> = filesStore[storeKey] || EMPTY_OBJECT;
   const filesRef = useStableRef(files);
-  const flushFilesChange = useDebouncedNotification(files, (emitted) => {
-    lastEmittedFilesRef.current = emitted;
-    onFilesChangeRef.current?.(emitted);
-  });
+  const notifyFilesNowRef = useRef(false);
+  const flushFilesChange = useDebouncedNotification(
+    files,
+    (emitted) => {
+      lastEmittedFilesRef.current = emitted;
+      onFilesChangeRef.current?.(emitted);
+    },
+    notifyFilesNowRef,
+  );
+
+  // Keystrokes don't go through React state one by one: the code editor keeps the document, the latest source waits here
+  // (with the document and file it belongs to) and is committed to the state after a pause, or right away before
+  // anything that reads or changes the files. Typing then re-renders nothing above the code editor.
+  const pendingSourceRef = useRef<{ nickname: string; storeKey: string; fileName: string; source: string } | null>(null);
+  const commitTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const commitPendingSource = useCallback(() => {
+    clearTimeout(commitTimeoutRef.current);
+    const pending = pendingSourceRef.current;
+    if (!pending) {
+      return false;
+    }
+    pendingSourceRef.current = null;
+    setFilesStore((prevState) => {
+      const file = prevState[pending.storeKey]?.[pending.fileName];
+      if (!file || file.source === pending.source) {
+        return prevState;
+      }
+      return {
+        ...prevState,
+        [pending.storeKey]: { ...prevState[pending.storeKey], [pending.fileName]: { ...file, source: pending.source } },
+      };
+    });
+    return true;
+  }, [setFilesStore]);
+  /** The files with the keystrokes not committed yet: what every reader (run, submit, copy, getFiles...) must see. */
+  const getLatestFiles = useCallback((): CodeEditorFiles<T> => {
+    const files = filesRef.current;
+    const pending = pendingSourceRef.current;
+    const file = pending ? files[pending.fileName] : undefined;
+    if (!pending || pending.storeKey !== storeKey || !file) {
+      return files;
+    }
+    return { ...files, [pending.fileName]: { ...file, source: pending.source } };
+  }, [filesRef, storeKey]);
+  // the page goes away (reload, close, navigation outside the app) with keystrokes still buffered: no render will
+  // commit them, so they go straight to the stored document (the storage hook writes its own pending data first)
+  useEffect(() => {
+    const onPageHide = () => {
+      const pending = pendingSourceRef.current;
+      if (pending) {
+        pendingSourceRef.current = null;
+        patchStoredSource(pending.nickname, pending.storeKey, pending.fileName, pending.source);
+      }
+    };
+    window.addEventListener('pagehide', onPageHide);
+    return () => window.removeEventListener('pagehide', onPageHide);
+  }, []);
+  // leaving this document (another storeKey) or unmounting with keystrokes still buffered: the state can't take them
+  // anymore, so they go straight to the stored document they belong to
+  useEffect(
+    () => () => {
+      clearTimeout(commitTimeoutRef.current);
+      const pending = pendingSourceRef.current;
+      if (pending && pending.storeKey === storeKey) {
+        pendingSourceRef.current = null;
+        patchStoredSource(pending.nickname, pending.storeKey, pending.fileName, pending.source);
+        flushFilesChange();
+      }
+    },
+    [storeKey, flushFilesChange],
+  );
 
   // the seed for lastFileName depends on the initial files only, so adding/renaming files doesn't re-merge the settings store
   const seedFileName =
@@ -507,6 +593,7 @@ function UserCodeEditorInner<T>(props: UserCodeEditorProps<T>, ref: ForwardedRef
   const currentFileNameRef = useStableRef(currentFileName);
   useEffect(() => onCurrentFileNameChangeRef.current?.(currentFileName), [currentFileName, onCurrentFileNameChangeRef]);
   const setCurrentFileName = (lastFileName: string) => {
+    commitPendingSource(); // the buffered keystrokes belong to the file being left
     setSettingsStore((prevState) => ({
       ...prevState,
       [storeKey]: {
@@ -564,9 +651,12 @@ function UserCodeEditorInner<T>(props: UserCodeEditorProps<T>, ref: ForwardedRef
   });
 
   const flushChanges = useCallback(() => {
+    if (commitPendingSource()) {
+      notifyFilesNowRef.current = true; // the committed source arrives on the next render: notify it as soon as it does
+    }
     flushFilesChange();
     flushTestCasesChange();
-  }, [flushFilesChange, flushTestCasesChange]);
+  }, [commitPendingSource, flushFilesChange, flushTestCasesChange]);
 
   const [editorTriggerFocus, setEditorTriggerFocus] = useState(0);
   const focusEditor = () => setTimeout(() => setEditorTriggerFocus((n) => n + 1), 200);
@@ -598,12 +688,12 @@ function UserCodeEditorInner<T>(props: UserCodeEditorProps<T>, ref: ForwardedRef
       markdownReplaceSelectionWithMarkdown: (md: string) => mdEditorRef.current?.replaceSelectionWithMarkdown(md),
       markdownHighlightSelectionNodes: (className: string) => mdEditorRef.current?.highlightSelectionNodes(className),
       markdownClearHighlight: () => mdEditorRef.current?.clearHighlight(),
-      getFiles: () => filesRef.current,
+      getFiles: getLatestFiles,
       getTestCases: () => testCasesRef.current,
       getCurrentFileName: () => currentFileNameRef.current,
       flushChanges,
     }),
-    [setFilesStore, storeKey, filesRef, testCasesRef, currentFileNameRef, flushChanges],
+    [setFilesStore, storeKey, getLatestFiles, testCasesRef, currentFileNameRef, flushChanges],
   );
 
   const changeFileName = (
@@ -647,16 +737,26 @@ function UserCodeEditorInner<T>(props: UserCodeEditorProps<T>, ref: ForwardedRef
     fileNameEdited,
     fileNameDeleted,
   }: CodeRunnerEditorPropertiesType<T>) => {
+    const isSourceChange = typeof newSourceCode === 'string';
+    // markdown is edited by MdMathEditor (controlled by `source`), not by the code editor: no buffering there
+    const bufferSource = isSourceChange && files[currentFileName]?.language !== CodeLanguage.MARKDOWN;
+    if (!bufferSource) {
+      commitPendingSource(); // any other change (language, files, settings, run...) starts from the latest source
+    }
     if (codeRunStatus) {
       if (codeRunStatus === SubmissionRunStatus.RECEIVED) {
         flushChanges(); // running is a user action outside the typing flow: consumers get the latest code now
       }
-      onCodeRunStatusChange?.(codeRunStatus, { files, currentFileName, testCases });
+      onCodeRunStatusChange?.(codeRunStatus, { files: getLatestFiles(), currentFileName, testCases });
     }
     if (typeof isRunning === 'boolean') {
       onIsRunningChange?.(isRunning);
     }
-    if (typeof newSourceCode === 'string') {
+    if (bufferSource) {
+      pendingSourceRef.current = { nickname: userNickname, storeKey, fileName: currentFileName, source: newSourceCode };
+      clearTimeout(commitTimeoutRef.current);
+      commitTimeoutRef.current = setTimeout(commitPendingSource, SOURCE_COMMIT_DELAY);
+    } else if (isSourceChange) {
       setFilesStore((prevState) => {
         if (prevState[storeKey] && prevState[storeKey][currentFileName]) {
           return {
@@ -809,6 +909,7 @@ function UserCodeEditorInner<T>(props: UserCodeEditorProps<T>, ref: ForwardedRef
       onBlur={flushChanges}
       triggerFocus={editorTriggerFocus}
       files={files}
+      getLatestFiles={getLatestFiles}
       currentFileName={currentFileName}
       documentScope={storeKey}
       className={className}

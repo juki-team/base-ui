@@ -72,6 +72,8 @@ export type RenderSecondPaneContext<T> = {
 export interface CodeRunnerEditorProps<T> extends Omit<CodeEditorPropertiesType<T>, 'sourceCode' | 'language'> {
   triggerFocus?: number;
   files: CodeEditorFiles<T>;
+  /** the files with the changes not committed to `files` yet (the parent buffers keystrokes); read at action time */
+  getLatestFiles?: () => CodeEditorFiles<T>;
   currentFileName: string;
   /** namespaces the per-file editor states (undo history, selection...), e.g. the store key */
   documentScope?: string;

@@ -49,6 +49,7 @@ export function CodeRunnerEditor<T>(props: CodeRunnerEditorProps<T>) {
     enableAddSampleCases,
     onlyCodeEditor,
     files,
+    getLatestFiles,
     currentFileName,
     documentScope = '',
     triggerFocus,
@@ -139,9 +140,11 @@ export function CodeRunnerEditor<T>(props: CodeRunnerEditorProps<T>) {
 
   const onChangeRef = useStableRef(readOnly ? undefined : _onChange);
 
-  // header + button slots read the files lazily, so typing doesn't re-render them
+  // header + button slots read the files lazily, so typing doesn't re-render them; through getLatestFiles when given,
+  // which adds the keystrokes the parent hasn't committed yet (run, submit, copy... must see them)
   const filesRef = useStableRef(files);
-  const getFiles = useCallback(() => filesRef.current, [filesRef]);
+  const getLatestFilesRef = useStableRef(getLatestFiles);
+  const getFiles = useCallback(() => getLatestFilesRef.current?.() ?? filesRef.current, [filesRef, getLatestFilesRef]);
   const hasSource = source.length > 0;
 
   const preferredTheme = useUserStore((state) => state.user.settings[ProfileSetting.THEME]);
