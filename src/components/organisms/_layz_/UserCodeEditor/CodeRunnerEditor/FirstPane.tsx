@@ -82,7 +82,8 @@ export const FirstPane = <T,>(props: FirstPaneProps<T>) => {
     [onChangeRef],
   );
 
-  const { width: headerWidthContainer = 0, height = 0, ref: headerRef } = useResizeDetector(RESIZE_DETECTOR_PROPS);
+  // only the width (labels on/off); the editor height comes from flex, not from measuring the header
+  const { width: headerWidthContainer = 0, ref: headerRef } = useResizeDetector({ ...RESIZE_DETECTOR_PROPS, handleHeight: false });
 
   const runner: Runner = useMemo(
     () => ({
@@ -147,7 +148,7 @@ export const FirstPane = <T,>(props: FirstPaneProps<T>) => {
         getFiles={getFiles}
         withoutRunCodeButton={withoutRunCodeButton}
       />
-      <div className="ow-ao" style={{ height: `calc(100% - ${height}px)` }}>
+      <div className="ow-ao flex-1" style={{ minHeight: 0 }}>
         <CodeEditor
           theme={preferredTheme}
           onChange={codeEditorOnChange}

@@ -12,6 +12,29 @@
   
   .test-cases-header {
     min-width: 48px;
+    
+    // console below the editor: the cases are a row of named tabs
+    &.horizontal {
+      min-width: 0;
+      flex: 0 0 auto;
+      box-sizing: border-box;
+      flex-wrap: wrap;
+      overflow: visible;
+      
+      .test-case-tab {
+        padding: 4px 10px;
+        border: 1px solid var(--cr-ht-lt);
+        
+        &.selected {
+          border-color: var(--cr-io);
+        }
+      }
+    }
+  }
+  
+  &.jk-col > .jk-split-pane,
+  &.jk-col > .jk-row.center {
+    min-height: 0;
   }
   
   > div {

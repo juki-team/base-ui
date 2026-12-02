@@ -1,14 +1,12 @@
 import { CodeLanguage, RUNNER_ACCEPTED_PROGRAMMING_LANGUAGES } from '@juki-team/commons';
 import domToImage from 'dom-to-image-more';
 import { memo, ReactNode, useCallback, useEffect, useRef, useState } from 'react';
-import { useResizeDetector } from 'react-resize-detector';
-import { RESIZE_DETECTOR_PROPS } from '../../../../../../constants';
 import { Button, Select, T } from '../../../../../atoms';
-import { classNames, downloadBlobAsFile } from '../../../../../helpers';
+import { downloadBlobAsFile } from '../../../../../helpers';
 import { useJukiNotification } from '../../../../../hooks/useJukiNotification';
 import { useKeyDown } from '../../../../../hooks/useKeyDown';
 import { CodeViewer } from '../../../../../molecules';
-import { ContentCopyIcon, DownloadIcon, FullscreenExitIcon, FullscreenIcon, SettingsIcon } from '../../../../../server';
+import { FullscreenExitIcon, FullscreenIcon, MoreVertIcon } from '../../../../../server';
 import type { HeaderProps } from '../types';
 import { RunCodeButton } from './RunCodeButton';
 
@@ -36,8 +34,6 @@ const HeaderCmp = <T,>(props: HeaderProps<T>) => {
   } = props;
 
   const { addQuietNotification } = useJukiNotification();
-  const { width: widthLeftSection = 0, ref: refLeftSection } = useResizeDetector(RESIZE_DETECTOR_PROPS);
-  const { width: widthRightSection = 0, ref: refRightSection } = useResizeDetector(RESIZE_DETECTOR_PROPS);
 
   const downloadAsText = useCallback(() => {
     const currentFile = getFiles()[currentFileName];
@@ -161,11 +157,31 @@ const HeaderCmp = <T,>(props: HeaderProps<T>) => {
   const minWidth = runner ? 620 : 570;
   const withLabels = headerWidthContainer > minWidth;
 
-  const widthCenterContainer = headerWidthContainer - widthLeftSection - widthRightSection;
+  const moreActions = [
+    {
+      value: 'copy-text',
+      disabled: !hasSource,
+      label: <MenuLabel label="copy as text" shortcut="Ctrl+Shift+C / ⌘+Shift+C" />,
+    },
+    { value: 'copy-png', disabled: !hasSource, label: <MenuLabel label="copy as png" shortcut="Ctrl+Alt+C / ⌘+Option+C" /> },
+    {
+      value: 'download-text',
+      disabled: !hasSource,
+      label: <MenuLabel label="download as file" shortcut="Ctrl+Shift+S / ⌘+Shift+S" />,
+    },
+    {
+      value: 'download-png',
+      disabled: !hasSource,
+      label: <MenuLabel label="download as png" shortcut="Ctrl+Alt+S / ⌘+Option+S" />,
+    },
+    { value: 'settings', label: <MenuLabel label="settings" /> },
+  ];
 
+  // one row: language (and the consumer's left slot) on the left; run, the consumer's actions (submit...) and one
+  // "more" menu (copy, download, settings) on the right
   return (
-    <div className="options-header-content jk-row jk-pg-xsm" ref={headerRef}>
-      <div className={classNames('cr-tx-ht jk-row gap left')} ref={refLeftSection}>
+    <div className="options-header-content jk-row nowrap gap jk-pg-xsm" ref={headerRef}>
+      <div className="cr-tx-ht jk-row gap left nowrap">
         {readOnly || languages.length === 1 ? (
           <div className="jk-tag bc-io">{(languages.find((lang) => lang.value === language)?.label || language) + ''}</div>
         ) : (
@@ -182,6 +198,10 @@ const HeaderCmp = <T,>(props: HeaderProps<T>) => {
             onChange={({ value }) => onChangeRef?.current?.({ language: value as T })}
           />
         )}
+        {leftOptions({ withLabels })}
+      </div>
+      <div className="flex-1" />
+      <div className="jk-row gap right nowrap cr-tx-ht">
         {withRunCodeButton && (
           <RunCodeButton
             {...runner}
@@ -193,128 +213,40 @@ const HeaderCmp = <T,>(props: HeaderProps<T>) => {
             setRunState={setRunState}
           />
         )}
-        {printSource !== null && (
-          <div className="code-viewer-to-print bc-sf-md jk-pg jk-br-ie" ref={printNodeRef}>
-            <CodeViewer code={printSource} language={language as CodeLanguage} />
-          </div>
-        )}
-        <Select
-          options={[
-            {
-              value: 'copy-text',
-              label: (
-                <>
-                  <T className="tt-se tx-t">copy as text</T>&nbsp;
-                  <span className="fw-lr tx-t">(Ctrl+Shift+C / ⌘+Shift+C)</span>
-                </>
-              ),
-            },
-            {
-              value: 'copy-png',
-              label: (
-                <>
-                  <T className="tt-se tx-t">copy as png</T>&nbsp;
-                  <span className="fw-lr tx-t">(Ctrl+Alt+C / ⌘+Option+C)</span>
-                </>
-              ),
-            },
-          ]}
-          disabled={!hasSource}
-          selectedOption={{
-            value: '',
-            label: withLabels ? (
-              <>
-                <ContentCopyIcon size="tiny" />
-                <T className="tt-se tx-t ws-np">copy</T>
-              </>
-            ) : (
-              <ContentCopyIcon size="tiny" />
-            ),
-          }}
-          style={{ width: 'auto' }}
-          onChange={async ({ value }) => {
-            if (hasSource) {
-              switch (value) {
-                case 'copy-text':
-                  void copyAsText();
-                  break;
-                case 'copy-png':
-                  void copyAsPng();
-                  break;
-              }
-            }
-          }}
-        />
-        <Select
-          options={[
-            {
-              value: 'download-text',
-              label: (
-                <>
-                  <T className="tt-se tx-t">download as file</T>&nbsp;
-                  <span className="fw-lr tx-t">(Ctrl+Shift+S / ⌘+Shift+S)</span>
-                </>
-              ),
-            },
-            {
-              value: 'download-png',
-              label: (
-                <>
-                  <T className="tt-se tx-t">download as png</T>&nbsp;
-                  <span className="fw-lr tx-t">(Ctrl+Alt+S / ⌘+Option+S)</span>
-                </>
-              ),
-            },
-          ]}
-          disabled={!hasSource}
-          selectedOption={{
-            value: '',
-            label: withLabels ? (
-              <>
-                <DownloadIcon size="tiny" />
-                <T className="tt-se tx-t ws-np">download</T>
-              </>
-            ) : (
-              <DownloadIcon size="tiny" />
-            ),
-          }}
-          style={{ width: 'auto' }}
-          onChange={async ({ value }) => {
-            if (hasSource) {
-              switch (value) {
-                case 'download-text':
-                  downloadAsText();
-                  break;
-                case 'download-png':
-                  void downloadAsPng();
-                  break;
-                case 'copy-text':
-                  void copyAsText();
-                  break;
-                case 'copy-png':
-                  void copyAsPng();
-                  break;
-              }
-            }
-          }}
-        />
-        {leftOptions({ withLabels })}
-      </div>
-      <div className="jk-row flex-1" style={{ width: widthCenterContainer }}>
-        {centerOptions({ widthContainer: widthCenterContainer, withLabels })}
-      </div>
-      <div className={classNames('jk-row gap cr-tx-ht')} ref={refRightSection}>
+        {centerOptions({ widthContainer: headerWidthContainer, withLabels })}
         {rightOptions({ withLabels })}
-        <Button
-          data-tooltip-id="jk-tooltip"
-          data-tooltip-content={!withLabels ? 'settings' : ''}
-          data-tooltip-place="bottom-end"
-          type="secondary"
-          onClick={() => setShowSettings(true)}
-          icon={<SettingsIcon size="tiny" />}
-        >
-          {withLabels && <T className="tt-se tx-t">settings</T>}
-        </Button>
+        <Select
+          options={moreActions}
+          selectedOption={{
+            value: '',
+            label: (
+              <div className="jk-row" data-tooltip-id="jk-tooltip" data-tooltip-content="more actions">
+                <MoreVertIcon size="small" />
+              </div>
+            ),
+          }}
+          optionsPlacement="bottom-end"
+          style={{ width: 'auto' }}
+          onChange={({ value }) => {
+            switch (value) {
+              case 'copy-text':
+                void copyAsText();
+                break;
+              case 'copy-png':
+                void copyAsPng();
+                break;
+              case 'download-text':
+                downloadAsText();
+                break;
+              case 'download-png':
+                void downloadAsPng();
+                break;
+              case 'settings':
+                setShowSettings(true);
+                break;
+            }
+          }}
+        />
         {expanded !== null && (
           <Button
             data-tooltip-id="jk-tooltip"
@@ -329,9 +261,21 @@ const HeaderCmp = <T,>(props: HeaderProps<T>) => {
           </Button>
         )}
       </div>
+      {printSource !== null && (
+        <div className="code-viewer-to-print bc-sf-md jk-pg jk-br-ie" ref={printNodeRef}>
+          <CodeViewer code={printSource} language={language as CodeLanguage} />
+        </div>
+      )}
     </div>
   );
 };
+
+const MenuLabel = ({ label, shortcut }: { label: string; shortcut?: string }) => (
+  <div className="jk-row gap nowrap space-between wh-100">
+    <T className="tt-se tx-s ws-np">{label}</T>
+    {shortcut && <span className="fw-lr tx-t cr-tx-ht ws-np">{shortcut}</span>}
+  </div>
+);
 
 // memoized: its props don't change while typing (files are read through getFiles at action time)
 export const Header = memo(HeaderCmp) as typeof HeaderCmp;

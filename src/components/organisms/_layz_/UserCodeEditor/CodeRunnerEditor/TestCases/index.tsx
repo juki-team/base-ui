@@ -92,6 +92,8 @@ const TestCasesCmp = <T,>(props: TestCasesProps<T>) => {
 
   // `onChangeRef.current` is read at event time; render decisions use the prop so memo() stays correct
   const editable = !readOnly;
+  // console below the editor (the editor split is a column): the cases go in a row of named tabs above input/output
+  const horizontalCases = direction === 'column';
 
   const testCasesValues = useMemo(
     () =>
@@ -330,13 +332,26 @@ const TestCasesCmp = <T,>(props: TestCasesProps<T>) => {
   }
 
   return (
-    <div className="jk-code-mirror-editor-test-cases jk-row stretch nowrap">
-      <div className="jk-col nowrap stretch top tx-t border-right-highlight-light test-cases-header ow-ao">
-        <div className="jk-row ta-cr fw-bd jk-pg-xsm-tb border-bottom-highlight-light">
-          <T className="tt-se" style={{ width: 48, lineHeight: 1 }}>
-            test cases
-          </T>
-        </div>
+    <div
+      className={classNames('jk-code-mirror-editor-test-cases stretch nowrap', {
+        'jk-row': !horizontalCases,
+        'jk-col': horizontalCases,
+      })}
+    >
+      <div
+        className={classNames('stretch tx-t test-cases-header', {
+          'jk-col nowrap top ow-ao border-right-highlight-light': !horizontalCases,
+          // tabs wrap to a second line instead of scrolling
+          'jk-row left gap jk-pg-xsm border-bottom-highlight-light horizontal': horizontalCases,
+        })}
+      >
+        {!horizontalCases && (
+          <div className="jk-row ta-cr fw-bd jk-pg-xsm-tb border-bottom-highlight-light">
+            <T className="tt-se" style={{ width: 48, lineHeight: 1 }}>
+              test cases
+            </T>
+          </div>
+        )}
         {testCasesValues.map((testCase) => {
           const verdict = getVerdictFromTestCase(testCase, timeLimit, memoryLimit).verdict;
 
@@ -347,11 +362,26 @@ const TestCasesCmp = <T,>(props: TestCasesProps<T>) => {
               data-tooltip-content={`${testCase.sample ? 'sample' : 'custom sample'} case`}
               data-tooltip-place="left"
               onClick={() => setTestCaseKey(testCase.key)}
-              className={classNames('jk-row hoverable jk-pg-xsm space-between', { 'bc-ht-lt': testCase.key === testCaseKey })}
-              style={{ minWidth: 80 }}
+              className={classNames('jk-row hoverable jk-pg-xsm space-between nowrap', {
+                'bc-ht-lt': testCase.key === testCaseKey,
+                'jk-br-ie test-case-tab': horizontalCases,
+                selected: horizontalCases && testCase.key === testCaseKey,
+              })}
+              style={horizontalCases ? undefined : { minWidth: 80 }}
             >
-              <div className="jk-row left">
-                {testCase.key === '*' ? (
+              <div className="jk-row left nowrap">
+                {horizontalCases ? (
+                  // named tabs when the console is below the editor: "Sample 1", "Case 2", "Input"
+                  <span className={classNames('ws-np', { 'fw-bd': testCase.key === testCaseKey })}>
+                    {testCase.key === '*' ? (
+                      <T className="tt-se">input</T>
+                    ) : (
+                      <>
+                        <T className="tt-se">{testCase.sample ? 'sample' : 'case'}</T> {testCase.index + 1}
+                      </>
+                    )}
+                  </span>
+                ) : testCase.key === '*' ? (
                   <DraftIcon size="small" />
                 ) : (
                   <DraftIcon
@@ -419,12 +449,12 @@ const TestCasesCmp = <T,>(props: TestCasesProps<T>) => {
         })}
         {/*TODO: add character inside de buttons to distinguish the buttons*/}
         {enableAddSampleCases && editable && onChangeRef && (
-          <div className="jk-row jk-pg-xsm-tb border-top-highlight-light">
+          <div className={classNames('jk-row', { 'jk-pg-xsm-tb border-top-highlight-light': !horizontalCases })}>
             <AddCaseButton onChangeRef={onChangeRef} testCasesValues={testCasesValues} sample />
           </div>
         )}
         {enableAddCustomSampleCases && editable && onChangeRef && (
-          <div className="jk-row jk-pg-xsm-tb border-top-highlight-light">
+          <div className={classNames('jk-row', { 'jk-pg-xsm-tb border-top-highlight-light': !horizontalCases })}>
             <AddCaseButton onChangeRef={onChangeRef} testCasesValues={testCasesValues} />
           </div>
         )}

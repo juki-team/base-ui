@@ -6,7 +6,6 @@ import {
   RUNNER_ACCEPTED_PROGRAMMING_LANGUAGES,
 } from '@juki-team/commons';
 import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useResizeDetector } from 'react-resize-detector';
 import { CODE_EDITOR_PROGRAMMING_LANGUAGES } from '../../../../../constants';
 import { usePageStore } from '../../../../../stores/page/usePageStore';
 import { useUserStore } from '../../../../../stores/user/useUserStore';
@@ -147,7 +146,8 @@ export function CodeRunnerEditor<T>(props: CodeRunnerEditorProps<T>) {
 
   const preferredTheme = useUserStore((state) => state.user.settings[ProfileSetting.THEME]);
 
-  const [direction, setDirection] = useState<'row' | 'column'>('row');
+  // console (test cases) below the editor by default, like the mockups: the code keeps the full width
+  const [direction, setDirection] = useState<'row' | 'column'>('column');
   const [expanded, setExpanded] = useState(false);
 
   const isSmallScreen = usePageStore((store) => store.viewPort.isSmallScreen);
@@ -293,8 +293,6 @@ export function CodeRunnerEditor<T>(props: CodeRunnerEditorProps<T>) {
     [hasSecondPane, isSmallScreen],
   );
 
-  const { ref, width = 0 } = useResizeDetector();
-
   const body = (
     <div
       className={classNames(
@@ -316,13 +314,13 @@ export function CodeRunnerEditor<T>(props: CodeRunnerEditorProps<T>) {
     >
       <div className="flex-1 ow-hn jk-row nowrap stretch">
         <FileTreePanel
-          fileTreePanelRef={ref}
           files={treeFiles}
           currentFileName={currentFileName}
           onChangeRef={onChangeRef}
           readOnly={readOnly}
         />
-        <div className="jk-row transition-width flex-1" style={{ width: `calc(100% - ${width}px)` }}>
+        {/* flex instead of measuring the file tree: min-width 0 lets the editor shrink next to it */}
+        <div className="jk-row transition-width flex-1" style={{ minWidth: 0 }}>
           {Object.keys(files).length === 0 ? (
             <div className="jk-col gap jk-pg">
               <T className="tt-se">there are no files in the editor, create a new file to start using the editor</T>

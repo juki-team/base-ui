@@ -12,8 +12,6 @@ import type { EditorView } from '@codemirror/view';
 import { CodeLanguage, Theme } from '@juki-team/commons';
 import type { Extension } from '@codemirror/state';
 import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
-import { useResizeDetector } from 'react-resize-detector';
-import { RESIZE_DETECTOR_PROPS } from '../../../../constants';
 import ReactCodeMirror from './codemirror/ReactCodeMirror';
 import { CodeEditorProps } from './types';
 
@@ -57,6 +55,8 @@ function getLanguageExtension(language: unknown): Extension | null {
   }
 }
 
+const EDITOR_STYLE = { height: '100%' };
+
 function CodeEditorCmp<T>(props: CodeEditorProps<T>) {
   const {
     source,
@@ -95,16 +95,17 @@ function CodeEditorCmp<T>(props: CodeEditorProps<T>) {
     editorRef.current = view;
   }, []);
 
-  const { height = 0, ref } = useResizeDetector(RESIZE_DETECTOR_PROPS);
-
+  // the height comes from the layout (100% of the pane), not from measuring it: every new px height reconfigured the
+  // whole editor (re-parsing the document) on each resize
   return (
-    <div style={{ fontSize: `${fontSize}px`, width: '100%', height: '100%' }} ref={ref}>
+    <div style={{ fontSize: `${fontSize}px`, width: '100%', height: '100%' }}>
       <ReactCodeMirror
         readOnly={readOnly}
         value={source}
         documentKey={documentKey}
         stateCache={stateCache}
-        height={height + 'px'}
+        style={EDITOR_STYLE}
+        height="100%"
         extensions={extensions}
         onChange={handleChange}
         theme={theme === Theme.DARK ? 'dark' : 'light'}
