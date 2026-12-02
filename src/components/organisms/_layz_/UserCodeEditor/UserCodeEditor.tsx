@@ -8,6 +8,12 @@ import {
   Theme,
 } from '@juki-team/commons';
 import type { CodeEditorFile, CodeEditorFiles } from './code-editor-file';
+import {
+  type CodeEditorStorageKind,
+  migrateLegacyCodeEditorStorage,
+  readCodeEditorStorage,
+  writeCodeEditorStorage,
+} from './code-editor-storage';
 import type { RefAttributes } from 'react';
 import {
   type Dispatch,
@@ -25,13 +31,7 @@ import {
 import { EMPTY_OBJECT } from '../../../../constants';
 import { useUserStore } from '../../../../stores/user/useUserStore';
 import { T } from '../../../atoms';
-import {
-  getEditorSettingsStorageKey,
-  getSettingsStoreKey,
-  getSourcesStoreKey,
-  getTestCasesStoreKey,
-  normalizeFolderPath,
-} from '../../../helpers';
+import { getEditorSettingsStorageKey, normalizeFolderPath } from '../../../helpers';
 import { useJukiNotification } from '../../../hooks/useJukiNotification';
 import { useStableRef } from '../../../hooks/useStableRef';
 import { useSyncedState } from '../../../hooks/useSyncedState';
@@ -80,35 +80,33 @@ function useSaveStorage<T extends Record<string, unknown>>(
   return [value, setValue];
 }
 
+/**
+ * State of one document (storeKey) of the editor, persisted on its own localStorage entry (see code-editor-storage).
+ * The state keeps the { [storeKey]: value } shape the editor updates; only the current storeKey is held and written.
+ */
 function useSaveChunkStorage<T extends Record<string, unknown>>(
+  kind: CodeEditorStorageKind,
+  nickname: string,
   storeKey: string,
   initialValue: StorageType<T>,
   merge: (a: T, b: T | undefined) => T,
   formatStoreRecovered: (recovered: unknown) => StorageType<T>,
+  serialize: (value: T) => unknown = (value) => value,
 ): [StorageType<T>, Dispatch<SetStateAction<StorageType<T>>>] {
-  // const initialValueString = JSON.stringify(initialValue);
   const mergeRef = useStableRef(merge);
   const formatStoreRecoveredRef = useStableRef(formatStoreRecovered);
+  const serializeRef = useStableRef(serialize);
 
   const mergeState = useCallback(
     (current?: StorageType<T>) => {
-      const newState: StorageType<T> = {};
+      migrateLegacyCodeEditorStorage(kind, nickname, formatStoreRecoveredRef.current);
       // localStorage is written with a debounce, so the in-memory state (current) takes priority over it
-      const storeRecovered: StorageType<T> = {
-        ...formatStoreRecoveredRef.current(getStoreRecovered(storeKey)),
-        ...current,
-      };
-      for (const [key, value] of Object.entries(initialValue)) {
-        newState[key] = mergeRef.current(value, storeRecovered[key]);
-      }
-      for (const [key, value] of Object.entries(storeRecovered)) {
-        if (!newState[key]) {
-          newState[key] = value;
-        }
-      }
-      return newState;
+      const stored = current?.[storeKey] ?? readCodeEditorStorage(kind, nickname, storeKey, formatStoreRecoveredRef.current);
+      const initial = initialValue[storeKey];
+      const value = initial !== undefined ? mergeRef.current(initial, stored) : stored;
+      return (value !== undefined ? { [storeKey]: value } : {}) as StorageType<T>;
     },
-    [storeKey, formatStoreRecoveredRef, mergeRef, initialValue],
+    [kind, nickname, storeKey, formatStoreRecoveredRef, mergeRef, initialValue],
   );
 
   const [value, setValue] = useState<StorageType<T>>(() => mergeState());
@@ -121,18 +119,51 @@ function useSaveChunkStorage<T extends Record<string, unknown>>(
     setValue((prev) => mergeState(prev));
   }
 
+  // debounced write of the current document only; what is pending is written right away when the document changes
+  // (another storeKey) or on unmount, so switching problems quickly never loses the last keystrokes
+  const pendingRef = useRef<{ nickname: string; storeKey: string; data: string } | null>(null);
+  const lastWrittenRef = useRef<string | null>(null);
+  const flushRef = useRef(() => {});
+  flushRef.current = () => {
+    const pending = pendingRef.current;
+    pendingRef.current = null;
+    if (pending && pending.data !== lastWrittenRef.current) {
+      writeCodeEditorStorage(kind, pending.nickname, pending.storeKey, pending.data);
+      lastWrittenRef.current = pending.data;
+    }
+  };
+
+  const current = value[storeKey];
   useEffect(() => {
-    const id = setTimeout(() => {
-      const stringValue = JSON.stringify(value);
-      if (localStorage.getItem(storeKey) !== stringValue) {
-        localStorage.setItem(storeKey, stringValue);
-      }
-    }, 300);
+    if (current === undefined) {
+      return;
+    }
+    pendingRef.current = { nickname, storeKey, data: JSON.stringify(serializeRef.current(current)) };
+    const id = setTimeout(() => flushRef.current(), 300);
     return () => clearTimeout(id);
-  }, [storeKey, value]);
+  }, [nickname, storeKey, current, serializeRef]);
+
+  useEffect(
+    () => () => {
+      flushRef.current();
+      lastWrittenRef.current = null;
+    },
+    [kind, nickname, storeKey],
+  );
 
   return [value, setValue];
 }
+
+/** Only the cases the user added are restored (the samples come from the problem), and never their outputs. */
+const serializeTestCases = (testCases: CodeEditorTestCases) => {
+  const result: CodeEditorTestCases = {};
+  for (const [key, testCase] of Object.entries(testCases)) {
+    if (testCase.sample === false) {
+      result[key] = { ...testCase, out: '', err: '', log: '', status: SubmissionRunStatus.NONE };
+    }
+  }
+  return result;
+};
 
 // Consumers are notified (onFilesChange / onTestCasesChange) at most once per this delay while typing.
 // Pending notifications are flushed right away when the editor loses focus, on run and on unmount,
@@ -439,7 +470,9 @@ function UserCodeEditorInner<T>(props: UserCodeEditorProps<T>, ref: ForwardedRef
     useMemo(() => formatter({ [storeKey]: { ...seedFiles } }), [formatter, storeKey, seedFiles]),
   );
   const [filesStore, setFilesStore] = useSaveChunkStorage<CodeEditorFiles<T>>(
-    getSourcesStoreKey(userNickname),
+    'sources',
+    userNickname,
+    storeKey,
     newInitialFiles,
     mergeSources,
     formatter,
@@ -459,7 +492,9 @@ function UserCodeEditorInner<T>(props: UserCodeEditorProps<T>, ref: ForwardedRef
     useMemo(() => ({ [storeKey]: { lastFileName: seedFileName } }), [storeKey, seedFileName]),
   );
   const [settingsStore, setSettingsStore] = useSaveChunkStorage<SettingsStore>(
-    getSettingsStoreKey(userNickname),
+    'settings',
+    userNickname,
+    storeKey,
     newInitialSettings,
     mergeSettings,
     formatSettingsStoreRecovered,
@@ -512,10 +547,13 @@ function UserCodeEditorInner<T>(props: UserCodeEditorProps<T>, ref: ForwardedRef
     useMemo(() => getNewInitialTestCases(testCaseStoreKey, seedTestCases), [testCaseStoreKey, seedTestCases]),
   );
   const [testCasesStore, setTestCasesStore] = useSaveChunkStorage<CodeEditorTestCases>(
-    getTestCasesStoreKey(userNickname),
+    'test-cases',
+    userNickname,
+    testCaseStoreKey,
     newInitialTestCases,
     mergeTestCases,
     formatTestCasesStoreRecover,
+    serializeTestCases,
   );
   const onTestCasesChangeRef = useStableRef(onTestCasesChange);
   const testCases = testCasesStore[testCaseStoreKey] ?? EMPTY_TEST_CASES;
