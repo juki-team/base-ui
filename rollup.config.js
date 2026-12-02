@@ -1,9 +1,8 @@
 import peerDepsExternal from 'rollup-plugin-peer-deps-external';
 import resolve from '@rollup/plugin-node-resolve';
 import commonjs from '@rollup/plugin-commonjs';
-import typescript from 'rollup-plugin-typescript2';
+import esbuild, { minify } from 'rollup-plugin-esbuild';
 // import copy from 'rollup-plugin-copy';
-import terser from "@rollup/plugin-terser";
 import json from '@rollup/plugin-json';
 import alias from '@rollup/plugin-alias';
 // import scss from "rollup-plugin-scss";
@@ -37,16 +36,12 @@ const plugins = [
       'node_modules/i18n-iso-countries/langs/*.json'
     ]
   }),
-  typescript({
-    useTsconfigDeclarationDir: true,
+  // transpile only: types are checked and the .d.ts emitted by `tsc -p tsconfig.types.json`
+  esbuild({
     tsconfig: './tsconfig.json',
-    exclude: [ '**/*.stories.tsx' ],
-    tsconfigOverride: {
-      compilerOptions: {
-        rootDir: '.',
-      },
-    },
-    // check: false,
+    target: 'es2020',
+    jsx: 'automatic',
+    minify: false,
   }),
   // postcss({
   //   extensions: [ ".css", ".scss" ],
@@ -82,7 +77,8 @@ const plugins = [
   // }),
   // scss({output: false}), // 🔥 No genera un styles.css global
   json(),
-  terser(),
+  // esbuild's minifier instead of terser: same job on the chunks, a fraction of the time
+  minify({ target: 'es2020' }),
   // copy({
   //   targets: [
   //     // { src: './src/styles', dest: 'dist' },

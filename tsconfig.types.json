@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "emitDeclarationOnly": true,
+    "declaration": true,
+    "declarationDir": "dist/module-types",
+    "rootDir": ".",
+    "incremental": false
+  },
+  "exclude": [
+    "node_modules",
+    "dist",
+    "build"
+  ]
+}
