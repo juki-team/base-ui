@@ -1,5 +1,5 @@
 import { consoleError, type ContentResponse, type ContentsResponse, type ErrorResponse } from '@juki-team/commons';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useUIStore } from '../../../stores/ui/useUIStore';
 import { LineLoader, LoaderLayer } from '../../atoms/server';
 import { renderReactNodeOrFunction, renderReactNodeOrFunctionP1 } from '../../helpers';
@@ -52,14 +52,6 @@ export function FetcherLayer<T extends (ContentResponse<U> | ContentsResponse<U>
     }
   }, [ notifyResponse, isError ]);
   
-  const validChild = useMemo(() => {
-    if (isContentResponseType<U>(data) || isContentsResponseType<U>(data)) {
-      return renderReactNodeOrFunctionP1(children, { data, isLoading, error, mutate });
-    }
-    return null;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ data, error, isLoading, mutate ]); // [ children ]
-  
   if (isLoading) {
     if (loadingView) {
       return <>{renderReactNodeOrFunction(loadingView)}</>;
@@ -70,7 +62,9 @@ export function FetcherLayer<T extends (ContentResponse<U> | ContentsResponse<U>
   
   if (isContentResponseType<U>(data) || isContentsResponseType<U>(data)) {
     return <>
-      {validChild}
+      {/* rendered on every render, not memoized on the data: children close over the caller's props
+          (route params, page...), and a cached response would keep showing the previous ones */}
+      {renderReactNodeOrFunctionP1(children, { data, isLoading, error, mutate })}
       {isValidating && (
         <div className="pn-ae wh-100" style={{ top: 0 }}>
           <LineLoader />
