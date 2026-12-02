@@ -183,7 +183,8 @@ function MdMathComponent(props: MdMathProps) {
           if (typeof newChildren[0] === 'string') {
             const [commands, newText] = getCommands(newChildren[0]);
             let style: CSSProperties = {
-              textAlign: 'justify',
+              // flat views are short titles (table of contents, headers): justified they spread the words across the line
+              textAlign: flatView ? 'left' : 'justify',
             };
             if (commands.textAlign) {
               style = {

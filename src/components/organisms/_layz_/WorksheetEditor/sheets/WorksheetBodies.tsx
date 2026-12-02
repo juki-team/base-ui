@@ -7,6 +7,7 @@ import {
   isStringJson,
   NEW_PAGE_SHEET,
   type NewPageSheet,
+  WorksheetType,
 } from '@juki-team/commons';
 import { useCallback, useRef, useState } from 'react';
 import { QueryParamKey } from '../../../../../enums';
@@ -66,7 +67,8 @@ export const WorksheetBodies = (props: WorksheetBodiesProps) => {
       className={classNames('jk-col gap nowrap top stretch extend worksheet-bodies wh-100', {
         'is-solvable': isSolvable,
         // a judge problem (statement + code editor side by side) doesn't fit in the reading width of the text pages
-        'has-problem': sheetPage.content.some(isQuizProblemSheet),
+        // by type, not isQuizProblemSheet: that guard also requires `problemJudge`, which the viewer's sheets don't carry
+        'has-problem': sheetPage.content.some(({ type }) => type === WorksheetType.QUIZ_PROBLEM),
       })}
     >
       {setSheets && (
