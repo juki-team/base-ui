@@ -33,6 +33,10 @@
   .worksheet-bodies {
     width: min(calc(100% - var(--worksheet-contents-header-width) - var(--gap)), 64ch);
     
+    &.has-problem {
+      width: calc(100% - var(--worksheet-contents-header-width) - var(--gap));
+    }
+    
     &.is-solvable {
       [class$="-sheet-section-view"], [class*="-sheet-section-view "] {
         width: calc(100% - var(--worksheet-results-width));
@@ -81,6 +85,39 @@
     
     .jk-md-math-editor-layout .jk-md-math-viewer-layout {
       min-height: 128px;
+    }
+  }
+}
+
+// table of contents of the worksheet viewer and of its modal: one selection mark (the page background), readable size,
+// left-aligned titles (the markdown paragraphs are justified, which spread short titles across the line)
+.worksheet-table-of-contents {
+  .jk-md-math p {
+    text-align: left;
+  }
+  
+  .worksheet-table-of-contents-index {
+    min-width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    background: var(--cr-ht-lt);
+  }
+  
+  .worksheet-table-of-contents-items {
+    padding: 0 4px 4px 28px;
+  }
+  
+  .worksheet-table-of-contents-item {
+    padding: 4px 8px;
+    line-height: 1.35;
+    cursor: pointer;
+    
+    &.selected {
+      background: var(--cr-we);
     }
   }
 }

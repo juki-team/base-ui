@@ -31,26 +31,19 @@ function SplitPaneComponent(props: SplitPaneProps) {
   const firstChildSizeRef = useRef<string>('');
   const paneRef = useRef(null);
   const { height = 0, width = 0 } = useResizeDetector({ ...RESIZE_DETECTOR_PROPS, targetRef: paneRef });
-  const [displaySecondPane, setDisplaySecondPane] = useState(true);
-  const [displayFirstPane, setDisplayFirstPane] = useState(true);
+  // which panes show by default for the current mode; the user can still toggle them until the mode changes
+  const defaultDisplay = onePanelAtATime ? { first: !onlySecondPane, second: !!onlySecondPane } : { first: true, second: true };
+  const [displaySecondPane, setDisplaySecondPane] = useState(defaultDisplay.second);
+  const [displayFirstPane, setDisplayFirstPane] = useState(defaultDisplay.first);
+  const displayMode = `${onePanelAtATime}|${onlyFirstPane}|${onlySecondPane}`;
+  const [lastDisplayMode, setLastDisplayMode] = useState(displayMode);
+  if (lastDisplayMode !== displayMode) {
+    // adjusted during render, not in an effect: no extra commit showing the previous layout
+    setLastDisplayMode(displayMode);
+    setDisplayFirstPane(defaultDisplay.first);
+    setDisplaySecondPane(defaultDisplay.second);
+  }
   const [direction, setDirection] = useHandleState('row', initialDirection, onChangeDirection);
-  useEffect(() => {
-    if (onePanelAtATime) {
-      if (onlyFirstPane) {
-        setDisplayFirstPane(true);
-        setDisplaySecondPane(false);
-      } else if (onlySecondPane) {
-        setDisplayFirstPane(false);
-        setDisplaySecondPane(true);
-      } else {
-        setDisplayFirstPane(true);
-        setDisplaySecondPane(false);
-      }
-    } else {
-      setDisplayFirstPane(true);
-      setDisplaySecondPane(true);
-    }
-  }, [onePanelAtATime, onlyFirstPane, onlySecondPane]);
   const onMouseHoldDown = (event: MouseEvent<HTMLDivElement>) => {
     setDragging(true);
     dividerPositionRef.current = event[direction === 'row' ? 'clientX' : 'clientY'];

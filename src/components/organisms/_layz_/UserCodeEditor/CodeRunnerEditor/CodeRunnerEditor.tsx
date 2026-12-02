@@ -152,9 +152,11 @@ export function CodeRunnerEditor<T>(props: CodeRunnerEditorProps<T>) {
 
   const isSmallScreen = usePageStore((store) => store.viewPort.isSmallScreen);
 
-  const secondChild = useMemo(() => {
-    if (RUNNER_ACCEPTED_PROGRAMMING_LANGUAGES.includes(language as CodeLanguage)) {
-      return (
+  const isRunnerLanguage = RUNNER_ACCEPTED_PROGRAMMING_LANGUAGES.includes(language as CodeLanguage);
+  // the test cases don't depend on the source: kept apart so typing doesn't rebuild them
+  const testCasesChild = useMemo(
+    () =>
+      isRunnerLanguage ? (
         <TestCases
           testCases={testCases}
           timeLimit={timeLimit}
@@ -165,7 +167,23 @@ export function CodeRunnerEditor<T>(props: CodeRunnerEditorProps<T>) {
           enableAddCustomSampleCases={readOnly ? false : !!enableAddCustomSampleCases}
           readOnly={!!readOnly}
         />
-      );
+      ) : null,
+    [
+      isRunnerLanguage,
+      testCases,
+      timeLimit,
+      memoryLimit,
+      onChangeRef,
+      direction,
+      readOnly,
+      enableAddSampleCases,
+      enableAddCustomSampleCases,
+    ],
+  );
+  // previews of the source (mermaid, mdx, markdown): these do follow every keystroke
+  const sourcePreviewChild = useMemo(() => {
+    if (isRunnerLanguage) {
+      return null;
     }
     if (language === CodeLanguage.MERMAID) {
       return (
@@ -191,22 +209,8 @@ export function CodeRunnerEditor<T>(props: CodeRunnerEditorProps<T>) {
     }
 
     return null;
-  }, [
-    source,
-    language,
-    testCases,
-    timeLimit,
-    memoryLimit,
-    onChangeRef,
-    direction,
-    readOnly,
-    enableAddSampleCases,
-    enableAddCustomSampleCases,
-    mdEditorRef,
-    mermaidTheme,
-    mermaidConfigJson,
-    mermaidFileName,
-  ]);
+  }, [isRunnerLanguage, source, language, onChangeRef, mdEditorRef, mermaidTheme, mermaidConfigJson, mermaidFileName]);
+  const secondChild = testCasesChild ?? sourcePreviewChild;
 
   const hasSecondPane = secondChild != null;
   const onlyFirstPane = onlyCodeEditor || !hasSecondPane;

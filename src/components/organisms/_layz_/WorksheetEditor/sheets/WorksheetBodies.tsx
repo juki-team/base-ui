@@ -62,7 +62,13 @@ export const WorksheetBodies = (props: WorksheetBodiesProps) => {
   }
   
   return (
-    <div className={classNames('jk-col gap nowrap top stretch extend worksheet-bodies wh-100', { 'is-solvable': isSolvable })}>
+    <div
+      className={classNames('jk-col gap nowrap top stretch extend worksheet-bodies wh-100', {
+        'is-solvable': isSolvable,
+        // a judge problem (statement + code editor side by side) doesn't fit in the reading width of the text pages
+        'has-problem': sheetPage.content.some(isQuizProblemSheet),
+      })}
+    >
       {setSheets && (
         <div className="jk-row gap extend nowrap" key={`${page}`}>
           <T className="tt-se">page title</T>

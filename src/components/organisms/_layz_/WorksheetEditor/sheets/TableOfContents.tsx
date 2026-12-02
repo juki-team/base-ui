@@ -15,21 +15,13 @@ interface TableOfContentsProps {
 
 export const TableOfContents = ({ sheetsInPages, onPageChange, page, subPage }: TableOfContentsProps) => {
   return (
-    <div className="jk-col gap stretch jk-pg-xsm wh-100 tx-t">
+    <div className="jk-col gap stretch wh-100 tx-s worksheet-table-of-contents">
       {sheetsInPages.map(({ header, content }, index) => {
         const subTitles = content.filter((chunk) => !!chunk.title.trim());
         const isHeaderSelected = !(page !== index + 1 || subPage !== 1);
 
         return (
-          <div
-            key={index}
-            className={classNames('jk-col stretch', { 'bc-ht-lt': page === index + 1 })}
-            style={{
-              borderLeft: page === index + 1 ? '3px solid var(--cr-tx-ht-lt)' : '3px solid transparent',
-              borderTopRightRadius: 'var(--border-radius-inline)',
-              borderBottomRightRadius: 'var(--border-radius-inline)',
-            }}
-          >
+          <div key={index} className={classNames('jk-col stretch jk-br-ie', { 'bc-ht-lt': page === index + 1 })}>
             <Collapse
               header={({ toggle, Icon }) => (
                 <div
@@ -49,7 +41,10 @@ export const TableOfContents = ({ sheetsInPages, onPageChange, page, subPage }: 
                       : undefined
                   }
                 >
-                  <MdMath source={header.title} flatView className="jk-col" />
+                  <div className="jk-row gap nowrap left fw-bd">
+                    <span className="worksheet-table-of-contents-index">{index + 1}</span>
+                    <MdMath source={header.title} flatView className="jk-col" />
+                  </div>
                   {!!subTitles.length && (
                     <div
                       onClick={(event) => {
@@ -66,21 +61,15 @@ export const TableOfContents = ({ sheetsInPages, onPageChange, page, subPage }: 
               startsShowing
             >
               {!!subTitles.length && (
-                <div className="jk-col stretch jk-pg-xsm-rb jk-pg-l jk-br-ie">
+                <div className="jk-col stretch worksheet-table-of-contents-items">
                   {subTitles.map((chunk, subIndex) => {
                     const subTitleSelected = page === index + 1 && subPage === subIndex + 1;
                     return (
                       <div
-                        className={classNames('jk-row nowrap gap left stretch jk-pg-xsm', {
-                          'fw-bd': subTitleSelected,
-                          'hoverable jk-br-ie': !subTitleSelected && !!onPageChange,
+                        className={classNames('jk-row nowrap gap left stretch jk-br-ie worksheet-table-of-contents-item', {
+                          'fw-bd cr-pr selected': subTitleSelected,
+                          hoverable: !subTitleSelected && !!onPageChange,
                         })}
-                        style={{
-                          borderLeft:
-                            page === index + 1 && subPage === subIndex + 1
-                              ? '3px solid var(--cr-tx-ht-lt)'
-                              : '3px solid transparent',
-                        }}
                         key={`${chunk.title}-${subIndex}`}
                         onClick={() =>
                           onPageChange?.(index + 1, subIndex + 1, {

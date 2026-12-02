@@ -9,7 +9,7 @@ import {
   SUBMISSION_RUN_STATUS,
   SubmissionRunStatus,
 } from '@juki-team/commons';
-import { memo, type RefObject, useEffect, useMemo, useState } from 'react';
+import { memo, type RefObject, useMemo, useState } from 'react';
 import { InputToggle, Popover, T, TextArea } from '../../../../../atoms';
 import { classNames } from '../../../../../helpers';
 import { useJukiNotification } from '../../../../../hooks/useJukiNotification';
@@ -100,17 +100,10 @@ const TestCasesCmp = <T,>(props: TestCasesProps<T>) => {
       ),
     [testCases],
   );
-  const [testCaseKey, setTestCaseKey] = useState(testCasesValues[0]?.key || '*');
-  useEffect(() => {
-    const testCasesValues = Object.values(testCases);
-    if (testCasesValues.length && testCasesValues[0]) {
-      if (!testCasesValues.some((testCase) => testCase.key === testCaseKey)) {
-        setTestCaseKey(testCasesValues[0].key);
-      }
-    }
-  }, [testCaseKey, testCases]);
+  const [selectedTestCaseKey, setTestCaseKey] = useState(testCasesValues[0]?.key || '*');
+  // derived, not synced in an effect: a removed case falls back to the first one in the same render
+  const testCaseKey = testCases[selectedTestCaseKey] ? selectedTestCaseKey : (testCasesValues[0]?.key ?? selectedTestCaseKey);
 
-  const [outputTab, setOutputTab] = useState('output');
   const [inputTab, setInputTab] = useState('input');
   const test = testCases[testCaseKey] as CodeEditorTestCase | undefined;
   const testWithError =
@@ -124,9 +117,13 @@ const TestCasesCmp = <T,>(props: TestCasesProps<T>) => {
           SubmissionRunStatus.FAILED_TEST_CASE,
         ] as SubmissionRunStatus[]
       ).includes(test.status));
-  useEffect(() => {
+  // jump to the error tab when the case starts/stops failing (adjusted during render instead of in an effect)
+  const [outputTab, setOutputTab] = useState(testWithError ? 'error' : 'output');
+  const [lastTestWithError, setLastTestWithError] = useState(testWithError);
+  if (lastTestWithError !== testWithError) {
+    setLastTestWithError(testWithError);
     setOutputTab(testWithError ? 'error' : 'output');
-  }, [testWithError]);
+  }
 
   const isLoadingState =
     test?.status === SubmissionRunStatus.RECEIVED ||

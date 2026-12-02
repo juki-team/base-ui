@@ -75,7 +75,9 @@ export const FirstPane = <T,>(props: FirstPaneProps<T>) => {
   const codeEditorOnChange = useCallback(
     (props: CodeEditorPropertiesType<T>) => {
       onChangeRef.current?.({ ...props, isRunning: false });
-      setRunState((prev) => ({ ...prev, running: false }));
+      // keep the same object while not running: a new one on every keystroke changed `runner` and re-rendered the
+      // (memoized) Header and every button slot on each key
+      setRunState((prev) => (prev.running ? { ...prev, running: false } : prev));
     },
     [onChangeRef],
   );
