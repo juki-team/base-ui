@@ -91,7 +91,6 @@ export const QuizOptionsSheetSection = (props: SheetSection<QuizOptionsSheet>) =
                 <ButtonLoader
                   type="secondary"
                   size="small"
-                  expand
                   onClick={async (setLoaderStatus) => {
                     setLoaderStatus(Status.LOADING);
                     const jkMdSubmissionDto: QuizOptionsSubmissionDto = {

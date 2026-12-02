@@ -59,7 +59,6 @@ export const JkmdSheetSection = (props: SheetSection<JkmdSheet>) => {
               {!readOnly && (
                 <ButtonLoader
                   type="secondary"
-                  expand
                   size="small"
                   data-tooltip-id="jk-tooltip"
                   data-tooltip-content={lastSubmission?.read ? 'mark as unread' : 'mark as read'}

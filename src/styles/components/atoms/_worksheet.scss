@@ -2,10 +2,8 @@
 
 .worksheet-viewer-container {
   --worksheet-contents-header-width: 256px;
-  --worksheet-results-width: 160px;
   @include mixins.sm() {
     --worksheet-contents-header-width: 0px;
-    --worksheet-results-width: 0px;
   }
   
   .worksheet-content {
@@ -37,18 +35,14 @@
       width: calc(100% - var(--worksheet-contents-header-width) - var(--gap));
     }
     
-    &.is-solvable {
-      [class$="-sheet-section-view"], [class*="-sheet-section-view "] {
-        width: calc(100% - var(--worksheet-results-width));
-      }
+    // points and status of each block: a bar at its top right (see ResultHeader), not a column beside it
+    .result-header {
+      padding: 4px 0;
       
-      @include mixins.md-hg() {
-        .result-header {
-          width: var(--worksheet-results-width);
-        }
+      .jk-button {
+        width: auto;
       }
     }
-    
   }
   
   .worksheet-bodies:first-child {
