@@ -33,5 +33,7 @@ export { MdMathEditor } from './_layz_/MdMathEditor';
 export { UserCodeEditor } from './_layz_/UserCodeEditor';
 export { WorksheetAsSlides } from './_layz_/WorksheetAsSlides';
 export { WorksheetContents } from './_layz_/WorksheetContents';
+// list of pages and blocks of one worksheet, for apps that build their own navigation around the viewer
+export { TableOfContents as WorksheetTableOfContents } from './_layz_/WorksheetEditor/sheets/TableOfContents';
 export { WorksheetEditor } from './_layz_/WorksheetEditor';
 export { WorksheetViewer } from './_layz_/WorksheetViewer';

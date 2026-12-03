@@ -15,6 +15,7 @@ export type * from './_layz_/UserCodeEditor/CodeRunnerEditor/types';
 export type * from './_layz_/UserCodeEditor/types';
 export type * from './_layz_/WorksheetAsSlides/types';
 export type * from './_layz_/WorksheetContents/types';
+export type { TableOfContentsProps as WorksheetTableOfContentsProps } from './_layz_/WorksheetEditor/sheets/TableOfContents';
 export type * from './_layz_/WorksheetEditor/types';
 export type * from './_layz_/WorksheetViewer/types';
 export type * from './_layz_/WorksheetViewer/types';

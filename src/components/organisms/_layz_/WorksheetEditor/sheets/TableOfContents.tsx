@@ -6,7 +6,7 @@ import { MdMath } from '../../MdMath';
 import { OnPageChange } from '../../WorksheetViewer/types';
 import { LOGO_WORKSHEET_TYPE } from './logos';
 
-interface TableOfContentsProps {
+export interface TableOfContentsProps {
   sheetsInPages: WorksheetsInPages;
   page: number;
   subPage: number;
