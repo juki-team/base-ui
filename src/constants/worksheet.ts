@@ -14,6 +14,11 @@ import { v4 } from 'uuid';
 
 export const WORKSHEET_CODE_EDITOR_MIN_HEIGHT = 320;
 
+// automatic height of a block with a code editor (a playground or a problem): the whole screen below the menus and the
+// lesson header, so the block is seen without scrolling the page (the editor and the test cases scroll inside it)
+export const WORKSHEET_BLOCK_SCREEN_HEIGHT =
+  'max(420px, calc(var(--100VH) - var(--top-horizontal-menu-height, 0px) - var(--bottom-horizontal-menu-height, 0px) - 140px))';
+
 export const EMPTY_JK_MD_SHEET = (): JkmdSheet => ({
   id: v4(),
   type: WorksheetType.JK_MD,

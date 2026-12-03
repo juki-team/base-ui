@@ -8,6 +8,7 @@ import {
   Status,
   WorksheetType,
 } from '@juki-team/commons';
+import { WORKSHEET_BLOCK_SCREEN_HEIGHT } from '../../../../../../constants';
 import { jukiApiManager } from '../../../../../../settings';
 import { T } from '../../../../../atoms';
 import { authorizedRequest } from '../../../../../helpers';
@@ -30,8 +31,9 @@ export const QuizProblemSheetSectionView = ({ content, worksheetKey }: RunnerShe
     <div
       className="jk-col nowrap gap wh-100"
       style={{
-        maxHeight: validHeight ? `calc(${+content.height}px + var(--gap))` : 'calc(var(--100VH) - 300px)',
-        height: validHeight ? `calc(${+content.height}px + var(--gap))` : 'calc(var(--100VH) * 0.6)',
+        // automatic: the whole screen (it was 60% of it), the statement and the editor scroll inside
+        maxHeight: validHeight ? `calc(${+content.height}px + var(--gap))` : WORKSHEET_BLOCK_SCREEN_HEIGHT,
+        height: validHeight ? `calc(${+content.height}px + var(--gap))` : WORKSHEET_BLOCK_SCREEN_HEIGHT,
       }}
     >
       <div

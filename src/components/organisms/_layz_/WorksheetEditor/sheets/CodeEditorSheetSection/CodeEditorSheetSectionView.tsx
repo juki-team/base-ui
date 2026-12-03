@@ -13,6 +13,7 @@ import {
 } from '@juki-team/commons';
 import { Children, useEffect, useRef, useState } from 'react';
 import { QueryParamKey } from '../../../../../../enums';
+import { WORKSHEET_BLOCK_SCREEN_HEIGHT, WORKSHEET_CODE_EDITOR_MIN_HEIGHT } from '../../../../../../constants';
 import { jukiApiManager } from '../../../../../../settings';
 import { useRouterStore } from '../../../../../../stores/router/useRouterStore';
 import { T } from '../../../../../atoms';
@@ -71,7 +72,16 @@ export const CodeEditorSheetSectionView = (props: RunnerSheetSectionProps) => {
 
   return (
     <div className="jk-col stretch flex-1 gap">
-      <div style={{ height: getHeight(content.height, '' /*sourceCode*/), minWidth: 200, width: '100%' }} className="jk-row">
+      <div
+        style={{
+          // an explicit height is kept; the automatic one (0) was a fixed 320px for the toolbar, the code and the test
+          // cases together
+          height: content.height > WORKSHEET_CODE_EDITOR_MIN_HEIGHT ? getHeight(content.height, '') : WORKSHEET_BLOCK_SCREEN_HEIGHT,
+          minWidth: 200,
+          width: '100%',
+        }}
+        className="jk-row"
+      >
         <UserCodeEditor<CodeLanguage>
           withoutRunCodeButton={readOnly}
           readOnly={readOnly}
