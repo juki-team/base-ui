@@ -11,7 +11,7 @@ interface JkmdSheetSectionProps {
 
 export const JkmdSheetSectionEditor = ({ content, setContent, isSolvable }: JkmdSheetSectionProps) => {
   return (
-    <div className="jk-col left gap wh-100 jk-pg-sm tx-s">
+    <div className="jk-col left gap wh-100 tx-s">
       <TitlePointsFields content={content} setContent={setContent} isSolvable={isSolvable} withTitle={false} />
       <div className="flex-1 jk-md-math-editor-expanded wh-100">
         <MdMathEditor

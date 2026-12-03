@@ -14,7 +14,7 @@ interface RunnerSheetSectionProps {
 export const CodeEditorSheetSectionEditor = ({ content, setContent, isSolvable }: RunnerSheetSectionProps) => {
   
   return (
-    <div className="jk-col gap stretch left jk-pg-sm br-ht jk-br-ie wh-100">
+    <div className="jk-col gap stretch left wh-100">
       <TitlePointsFields content={content} setContent={setContent} isSolvable={!!isSolvable} />
       <div className="jk-row gap wh-100">
         <div className="flex-1">

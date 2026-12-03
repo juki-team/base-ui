@@ -64,12 +64,16 @@
     }
   }
   
-  // judge problem and option blocks: their title + points row inside the same white card as the block, like the text blocks
+  // every block is one white card: its title + points row and its content, with the side padding of the text blocks and
+  // the page title (--pad-md), so titles and content share the same left edge
   .worksheet-bodies .quiz-problem-sheet-section-view,
-  .worksheet-bodies .quiz-options-sheet-section-view {
+  .worksheet-bodies .quiz-options-sheet-section-view,
+  .worksheet-bodies .quiz-text-sheet-section-view,
+  .worksheet-bodies .code-editor-sheet-section-view,
+  .worksheet-bodies .graph-sheet-section-view {
     background: var(--bc-sf-md);
     border-radius: var(--border-radius-inline);
-    padding: 8px 12px;
+    padding: 8px var(--pad-md);
     box-sizing: border-box;
   }
   
@@ -84,9 +88,6 @@
     line-height: 1.25;
     font-weight: var(--weight-bold);
     color: var(--cr-pd);
-    // a card of its own, separated from the first block like the blocks between them (touching, their rounded corners
-    // left a notch where they met)
-    margin-bottom: var(--gap);
     
     p {
       font-size: inherit;
@@ -94,19 +95,15 @@
     }
   }
   
+  // the title of a block is markdown and is shown as written: "### Índices" is a heading, "Índices" plain text
   .worksheet-chunk-title {
-    font-size: 17px;
-    font-weight: 600; // --weight-bold is 500, barely heavier than the text at this size
-    line-height: 1.3;
-    
     p {
-      font-size: inherit;
       text-align: left;
     }
   }
   
-  // a title saved as markdown "# Teoría" renders an h1 and "Preguntas" a p: in titles both must look the same
-  .worksheet-page-title, .worksheet-chunk-title {
+  // the page title is plain text: a "#" in an old title must not turn it into a different size
+  .worksheet-page-title {
     h1, h2, h3, h4, h5, h6 {
       font-size: inherit !important;
       font-weight: inherit;
@@ -142,16 +139,90 @@
     }
   }
   
-  .jk-md-sheet-section,
-  .quiz-options-sheet-section-view,
-  .graph-sheet-section-view,
+  // blocks are previews until edited: only the block being edited needs room for its editors
+  .worksheet-block-editor .jk-md-math-editor-layout .jk-md-math-viewer-layout {
+    min-height: 128px;
+  }
+  
+  // block previews in the editor: the same white card as in the viewer (they had no background nor padding)
   .quiz-problem-sheet-section-view,
-  .code-editor-sheet-section-view {
-    min-height: 180px;
+  .quiz-options-sheet-section-view,
+  .quiz-text-sheet-section-view,
+  .code-editor-sheet-section-view,
+  .graph-sheet-section-view {
+    background: var(--bc-sf-md);
+    border-radius: var(--border-radius-inline);
+    padding: 8px var(--pad-md);
+    box-sizing: border-box;
+  }
+}
+
+// worksheet editor: every block is edited with its own "edit" button (shown on hover, always on touch screens), the block
+// being edited is outlined and its editor is one card with a header (type, cancel, save) and the same padding for all types
+.worksheet-block {
+  .worksheet-block-edit-button {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    z-index: 2;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease;
+  }
+  
+  &:hover .worksheet-block-edit-button,
+  &:focus-within .worksheet-block-edit-button {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  
+  &.editing {
+    outline: 2px solid var(--cr-io);
+    outline-offset: 2px;
+    border-radius: var(--border-radius-inline);
+  }
+}
+
+@media (hover: none) {
+  .worksheet-block .worksheet-block-edit-button {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+.worksheet-block-editor {
+  background: var(--bc-sf-md);
+  border-radius: var(--border-radius-inline);
+  padding: 0 var(--pad-md) var(--pad-md);
+  box-sizing: border-box;
+  gap: var(--gap);
+  
+  .worksheet-block-edit-header {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--cr-ht-lt);
+  }
+  
+  // fields take the width of the block: jk-col wraps, and a wrapping column stretches its items to the widest one (the
+  // fields were as narrow as the options list), not to the block
+  .jk-col.stretch.left {
+    align-items: stretch;
+    flex-wrap: nowrap;
+  }
+  
+  // markdown fields (title, description, options, expected answer...) look like inputs: bordered and compact; they had no
+  // border nor background, so nothing showed they were editable
+  .jk-md-math-milkdown-editor {
+    border: 1px solid var(--cr-ht-lt);
+    background: var(--cr-we);
     
-    .jk-md-math-editor-layout .jk-md-math-viewer-layout {
-      min-height: 128px;
+    .milkdown {
+      padding: 6px 10px;
     }
+  }
+  
+  // the content of a text block keeps the room of a document editor
+  .jk-md-math-editor-expanded .jk-md-math-milkdown-editor .milkdown {
+    padding: var(--pad-sm);
   }
 }
 

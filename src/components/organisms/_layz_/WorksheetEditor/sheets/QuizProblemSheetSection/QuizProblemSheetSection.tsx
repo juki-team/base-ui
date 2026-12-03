@@ -6,12 +6,14 @@ import { useSyncedState } from '../../../../../hooks/useSyncedState';
 import { FloatToolbar } from '../../../../../molecules';
 import { ChunkTitle } from '../ChunkTitle';
 import { EditSheetModal } from '../EditSheetModal';
+import { BlockEditControls } from '../BlockEditControls';
 import { getActionButtons } from '../getActionButtons';
 import { ResultHeader } from '../ResultHeader';
 import { SheetSection } from '../types';
 import { useOnSaveSheetSection } from '../useOnSaveSheetSection';
 import { QuizProblemSheetSectionEditor } from './QuizProblemSheetSectionEditor';
 import { QuizProblemSheetSectionView } from './QuizProblemSheetSectionView';
+import { classNames } from '../../../../../helpers';
 
 export const QuizProblemSheetSection = (props: SheetSection<QuizProblemSheet>) => {
   const {
@@ -35,13 +37,17 @@ export const QuizProblemSheetSection = (props: SheetSection<QuizProblemSheet>) =
     saveContent?.(content);
   };
   useOnSaveSheetSection(sectionRef, edit, onSaveEdit);
+  const onCancelEdit = () => {
+    setEdit(false);
+    _setContent(initialContent);
+  };
 
   const setContent = saveContent ? _setContent : undefined;
   const submissions = userResults?.data?.submissions[WorksheetType.QUIZ_PROBLEM]?.[chunkId] ?? [];
   const lastSubmission = submissions.at(-1);
 
   return (
-    <div className="jk-row top left nowrap stretch jk-br-ie pn-re wh-100" onDoubleClick={() => setEdit(true)}>
+    <div className={classNames('jk-row top left nowrap stretch jk-br-ie pn-re wh-100 worksheet-block', { editing: edit })}>
       {setContent && (
         <EditSheetModal
           isOpen={modal}
@@ -52,7 +58,10 @@ export const QuizProblemSheetSection = (props: SheetSection<QuizProblemSheet>) =
         />
       )}
       {setContent && edit ? (
-        <QuizProblemSheetSectionEditor content={content} setContent={setContent} isSolvable={isSolvable} />
+        <div className="jk-col stretch wh-100 worksheet-block-editor">
+          <BlockEditControls type={WorksheetType.QUIZ_PROBLEM} edit onEdit={() => setEdit(true)} onSave={onSaveEdit} onCancel={onCancelEdit} />
+          <QuizProblemSheetSectionEditor content={content} setContent={setContent} isSolvable={isSolvable} />
+        </div>
       ) : (
         <div className="jk-col gap stretch center quiz-problem-sheet-section-view wh-100 pn-re">
           {isSolvable && !setSheet && (
@@ -80,6 +89,9 @@ export const QuizProblemSheetSection = (props: SheetSection<QuizProblemSheet>) =
           )}
         </div>
       )}
+      {setContent && !edit && (
+        <BlockEditControls type={WorksheetType.QUIZ_PROBLEM} edit={false} onEdit={() => setEdit(true)} onSave={onSaveEdit} onCancel={onCancelEdit} />
+      )}
       {setSheet && (
         <FloatToolbar
           actionButtons={getActionButtons({
@@ -89,11 +101,6 @@ export const QuizProblemSheetSection = (props: SheetSection<QuizProblemSheet>) =
             index,
             sheetLength,
             setSheet,
-            onSaveEdit,
-            onCancel: () => {
-              setEdit(false);
-              _setContent(initialContent);
-            },
           })}
           placement="right-end"
           outer

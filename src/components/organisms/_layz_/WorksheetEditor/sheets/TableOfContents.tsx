@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { type BodyWorksheet, WorksheetType, type WorksheetsInPages } from '@juki-team/commons';
 import { QueryParamKey } from '../../../../../enums';
 import { Collapse } from '../../../../atoms';
@@ -73,10 +74,12 @@ const getItems = (content: BodyWorksheet[]): TableOfContentsItem[] => {
 };
 
 export const TableOfContents = ({ sheetsInPages, onPageChange, page, subPage }: TableOfContentsProps) => {
+  // parsing the markdown of every page for its headings only when the worksheet changes, not on every page / block change
+  const itemsByPage = useMemo(() => sheetsInPages.map(({ content }) => getItems(content)), [ sheetsInPages ]);
   return (
     <div className="jk-col gap stretch wh-100 tx-s worksheet-table-of-contents">
-      {sheetsInPages.map(({ header, content }, index) => {
-        const items = getItems(content);
+      {sheetsInPages.map(({ header }, index) => {
+        const items = itemsByPage[index] ?? [];
         const isHeaderSelected = !(page !== index + 1 || subPage !== 1);
 
         return (

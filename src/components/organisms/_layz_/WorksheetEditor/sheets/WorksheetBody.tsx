@@ -19,7 +19,8 @@ export const WorksheetBody = forwardRef<HTMLDivElement, PropsWithChildren<Worksh
   
   return (
     <div
-      className={classNames('jk-col center nowrap wh-100 jk-br-ie', { 'ow-hn': !setSheet })}
+      // gap: every block is a card of its own, separated like the page title (touching cards left a notch at their corners)
+      className={classNames('jk-col center nowrap wh-100 jk-br-ie', { 'ow-hn': !setSheet, gap: !setSheet })}
       id="jk-worksheet-body"
       ref={ref}
     >

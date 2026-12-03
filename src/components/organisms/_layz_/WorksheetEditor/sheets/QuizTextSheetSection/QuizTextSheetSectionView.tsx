@@ -11,7 +11,7 @@ interface QuizTextSheetSectionViewProps {
 
 export const QuizTextSheetSectionView = ({ content, response, setResponse, readOnly }: QuizTextSheetSectionViewProps) => {
   return (
-    <div className="bc-sf-md jk-br-ie jk-pg jk-col stretch gap wh-100">
+    <div className="jk-col stretch gap wh-100">
       <MdMathViewer source={content.description} className="bc-ht-lt jk-pg-xsm jk-br-ie" />
       <T className="tt-se fw-bd cr-tx-ht">write your answer</T>
       {content.inputType === 'textarea' ? (

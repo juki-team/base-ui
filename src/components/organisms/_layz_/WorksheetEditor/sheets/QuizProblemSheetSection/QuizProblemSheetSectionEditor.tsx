@@ -20,7 +20,7 @@ interface RunnerSheetSectionProps {
 
 export const QuizProblemSheetSectionEditor = ({ content, setContent, isSolvable }: RunnerSheetSectionProps) => {
   return (
-    <div className="jk-col stretch left">
+    <div className="jk-col gap stretch left wh-100">
       <div className="jk-col gap stretch flex-1" style={{ width: '100%' }}>
         <TitlePointsFields content={content} setContent={setContent} isSolvable={!!isSolvable} />
         <div className="flex-1">

@@ -17,7 +17,7 @@ export const GraphSheetSectionEditor = ({ content, setContent }: GraphSheetSecti
   const [frame, setFrame] = useState(0);
 
   return (
-    <div className="jk-col stretch left wh-100 jk-pg-sm br-ht jk-br-ie">
+    <div className="jk-col gap stretch left wh-100">
       <BlockTitleField value={content.title} onChange={(title) => setContent((prevState) => ({ ...prevState, title }))} />
       {content.dots?.[frame] && (
         <GraphvizEditor

@@ -20,7 +20,7 @@ const INPUT_TYPE_LABEL: { [key in QuizTextSheet['inputType']]: string } = {
 
 export const QuizTextSheetSectionEditor = ({ content, setContent, isSolvable }: QuizTextSheetSectionEditorProps) => {
   return (
-    <div className="jk-col gap stretch left jk-pg-sm wh-100 br-ht jk-br-ie">
+    <div className="jk-col gap stretch left wh-100">
       <div className="jk-row-col gap tx-s left">
         <InputSelect
           label={<T className="tt-se">answer type</T>}
