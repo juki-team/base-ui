@@ -64,8 +64,20 @@
     }
   }
   
+  // judge problem and option blocks: their title + points row inside the same white card as the block, like the text blocks
+  .worksheet-bodies .quiz-problem-sheet-section-view,
+  .worksheet-bodies .quiz-options-sheet-section-view {
+    background: var(--bc-sf-md);
+    border-radius: var(--border-radius-inline);
+    padding: 8px 12px;
+    box-sizing: border-box;
+  }
+  
   .worksheet-page-title {
-    padding: 4px 0;
+    padding: 8px 12px;
+    box-sizing: border-box;
+    background: var(--bc-sf-md);
+    border-radius: var(--border-radius-inline);
     font-size: 22px;
     font-weight: var(--weight-bold);
     color: var(--cr-pd);
@@ -84,6 +96,18 @@
     p {
       font-size: inherit;
       text-align: left;
+    }
+  }
+  
+  // a title saved as markdown "# Teoría" renders an h1 and "Preguntas" a p: in titles both must look the same
+  .worksheet-page-title, .worksheet-chunk-title {
+    h1, h2, h3, h4, h5, h6 {
+      font-size: inherit !important;
+      font-weight: inherit;
+      color: inherit;
+      line-height: inherit;
+      margin: 0;
+      padding: 0;
     }
   }
   
@@ -130,6 +154,18 @@
 .worksheet-table-of-contents {
   .jk-md-math p {
     text-align: left;
+  }
+  
+  // titles saved as "# Teoría" are h1, others are p: same look for every entry
+  .jk-md-math {
+    h1, h2, h3, h4, h5, h6 {
+      font-size: inherit !important;
+      font-weight: inherit;
+      color: inherit;
+      line-height: inherit;
+      margin: 0;
+      padding: 0;
+    }
   }
   
   .worksheet-table-of-contents-index {

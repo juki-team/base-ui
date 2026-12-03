@@ -3,6 +3,7 @@ import { WORKSHEET_CODE_EDITOR_MIN_HEIGHT } from '../../../../../../constants';
 import { Input, InputCheckbox, MultiSelect, T } from '../../../../../atoms';
 import { UserCodeEditor } from '../../../UserCodeEditor';
 import { SetContentType } from '../../types';
+import { TitlePointsFields } from '../TitlePointsFields';
 
 interface RunnerSheetSectionProps {
   content: CodeEditorSheet,
@@ -14,23 +15,7 @@ export const CodeEditorSheetSectionEditor = ({ content, setContent, isSolvable }
   
   return (
     <div className="jk-col gap stretch left jk-pg-sm br-ht jk-br-ie wh-100">
-      <Input
-        label={<T className="tt-se">title</T>}
-        labelPlacement="top"
-        value={content.title}
-        onChange={title => setContent(prevState => ({ ...prevState, title }))}
-        expand
-      />
-      {isSolvable && (
-        <Input
-          type="number"
-          label={<T className="tt-se">points</T>}
-          labelPlacement="top"
-          value={content.points}
-          onChange={points => setContent(prevState => ({ ...prevState, points }))}
-          expand
-        />
-      )}
+      <TitlePointsFields content={content} setContent={setContent} isSolvable={!!isSolvable} />
       <div className="jk-row gap wh-100">
         <div className="flex-1">
           <T className="fw-bd tt-se">languages</T>:

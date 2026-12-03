@@ -1,7 +1,7 @@
 import { JkmdSheet } from '@juki-team/commons';
-import { Input, T } from '../../../../../atoms';
 import { MdMathEditor } from '../../../MdMathEditor';
 import { SetContentType } from '../../types';
+import { TitlePointsFields } from '../TitlePointsFields';
 
 interface JkmdSheetSectionProps {
   content: JkmdSheet;
@@ -12,23 +12,7 @@ interface JkmdSheetSectionProps {
 export const JkmdSheetSectionEditor = ({ content, setContent, isSolvable }: JkmdSheetSectionProps) => {
   return (
     <div className="jk-col left gap wh-100 jk-pg-sm tx-s">
-      <Input
-        label={<T className="tt-se">title</T>}
-        labelPlacement="left"
-        value={content.title}
-        onChange={(title) => setContent((prevState) => ({ ...prevState, title }))}
-        expand
-      />
-      {isSolvable && (
-        <div className="jk-row extend left">
-          <Input
-            label={<T className="tt-se tx-s">points</T>}
-            type="number"
-            value={content.points}
-            onChange={(points) => setContent((prevState) => ({ ...prevState, points }))}
-          />
-        </div>
-      )}
+      <TitlePointsFields content={content} setContent={setContent} isSolvable={isSolvable} />
       <div className="flex-1 jk-md-math-editor-expanded wh-100">
         <MdMathEditor
           informationButton

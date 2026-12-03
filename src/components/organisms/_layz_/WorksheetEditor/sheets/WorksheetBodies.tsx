@@ -72,14 +72,18 @@ export const WorksheetBodies = (props: WorksheetBodiesProps) => {
       })}
     >
       {setSheets && (
-        <div className="jk-row gap extend nowrap" key={`${page}`}>
-          <T className="tt-se">page title</T>
-          <MdMathEditor
-            value={sheetPage.header.title}
-            onChange={(title) => {
-              setPageSheets({ ...sheetPage.header, title }, sheetPage.content);
-            }}
-          />
+        // the page title in the editor: a card like the blocks, label on top, the title in heading size, actions on the right
+        <div className="jk-col stretch bc-sf-md jk-br-ie jk-pg-sm worksheet-editor-page-title" key={`${page}`}>
+          <T className="tt-se tx-s cr-g3">page title</T>
+          <div className="jk-row gap nowrap">
+            <div className="flex-1 worksheet-page-title" style={{ minWidth: 0 }}>
+              <MdMathEditor
+                value={sheetPage.header.title}
+                onChange={(title) => {
+                  setPageSheets({ ...sheetPage.header, title }, sheetPage.content);
+                }}
+              />
+            </div>
           <Button
             data-tooltip-id="jk-tooltip"
             data-tooltip-content="remove page divider"
@@ -131,6 +135,7 @@ export const WorksheetBodies = (props: WorksheetBodiesProps) => {
           >
           
           </Button>
+          </div>
         </div>
       )}
       {setSheets && (

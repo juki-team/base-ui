@@ -10,6 +10,7 @@ import { Input, InputCheckbox, MultiSelect, T } from '../../../../../atoms';
 import { ProblemSelector } from '../../../../ProblemSelector/ProblemSelector';
 import { SetContentType } from '../../types';
 import { ProblemSummary } from './ProblemSummary';
+import { TitlePointsFields } from '../TitlePointsFields';
 
 interface RunnerSheetSectionProps {
   content: QuizProblemSheet;
@@ -21,23 +22,7 @@ export const QuizProblemSheetSectionEditor = ({ content, setContent, isSolvable 
   return (
     <div className="jk-col stretch left">
       <div className="jk-col gap stretch flex-1" style={{ width: '100%' }}>
-        <Input
-          label={<T className="tt-se">title</T>}
-          labelPlacement="top"
-          value={content.title}
-          onChange={(title) => setContent((prevState) => ({ ...prevState, title }))}
-          expand
-        />
-        {isSolvable && (
-          <Input
-            type="number"
-            label={<T className="tt-se">points</T>}
-            labelPlacement="top"
-            value={content.points}
-            onChange={(points) => setContent((prevState) => ({ ...prevState, points }))}
-            expand
-          />
-        )}
+        <TitlePointsFields content={content} setContent={setContent} isSolvable={!!isSolvable} />
         <div className="flex-1">
           <T className="fw-bd tt-se">languages</T>:
           <MultiSelect
