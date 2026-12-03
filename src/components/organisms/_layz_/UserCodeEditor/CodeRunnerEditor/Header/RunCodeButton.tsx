@@ -193,7 +193,6 @@ export const RunCodeButton = <T,>(props: RunCodeButtonProps<T>) => {
           ],
           timeLimit,
           memoryLimit,
-          connectionId: '',
         },
       });
       const request = cleanRequest<ContentResponse<{ runId: string }>>(await authorizedRequest(url, options));
