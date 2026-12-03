@@ -1,0 +1,133 @@
+import {
+  cleanRequest,
+  ContentResponse,
+  isQuizTextSheet,
+  isStringJson,
+  QuizTextSheet,
+  QuizTextSubmissionDto,
+  Status,
+  WorksheetType,
+} from '@juki-team/commons';
+import { useRef, useState } from 'react';
+import { jukiApiManager } from '../../../../../../settings';
+import { T } from '../../../../../atoms';
+import { authorizedRequest } from '../../../../../helpers';
+import { useJukiNotification } from '../../../../../hooks/useJukiNotification';
+import { useSyncedState } from '../../../../../hooks/useSyncedState';
+import { ButtonLoader, FloatToolbar } from '../../../../../molecules';
+import { ChunkTitle } from '../ChunkTitle';
+import { EditSheetModal } from '../EditSheetModal';
+import { getActionButtons } from '../getActionButtons';
+import { ResultHeaders } from '../ResultHeader';
+import { SheetSection } from '../types';
+import { useOnSaveSheetSection } from '../useOnSaveSheetSection';
+import { QuizTextSheetSectionEditor } from './QuizTextSheetSectionEditor';
+import { QuizTextSheetSectionView } from './QuizTextSheetSectionView';
+
+// a short answer question: the student writes it, juki-service compares it with the expected answer
+export const QuizTextSheetSection = (props: SheetSection<QuizTextSheet>) => {
+  const {
+    content: initialContent,
+    setContent: saveContent,
+    index,
+    chunkId,
+    sheetLength,
+    setSheet,
+    worksheetKey,
+    isSolvable,
+    userResults,
+    readOnly,
+  } = props;
+
+  const { notifyResponse } = useJukiNotification();
+  const [edit, setEdit] = useState(false);
+  const [modal, setModal] = useState(false);
+  const [content, _setContent] = useSyncedState(initialContent);
+  const setContent = saveContent ? _setContent : undefined;
+  const sectionRef = useRef<HTMLDivElement>(null);
+  const onSaveEdit = () => {
+    setEdit(!edit);
+    saveContent?.(content);
+  };
+  useOnSaveSheetSection(sectionRef, edit, onSaveEdit);
+
+  const submissions = userResults?.data?.submissions[WorksheetType.QUIZ_TEXT]?.[chunkId] ?? [];
+  const [selectedIndex, setSelectedIndex] = useSyncedState(submissions.length - 1);
+  const lastSubmission = submissions.at(selectedIndex);
+  const [response, setResponse] = useSyncedState<string>(lastSubmission?.response ?? '');
+
+  return (
+    <div ref={sectionRef} className="jk-row top left nowrap stretch jk-br-ie pn-re wh-100" onDoubleClick={() => setEdit(true)}>
+      {setContent && (
+        <EditSheetModal
+          isOpen={modal}
+          onClose={() => setModal(false)}
+          content={content}
+          setContent={setContent}
+          isValid={(value) => isStringJson(value) && isQuizTextSheet(JSON.parse(value))}
+        />
+      )}
+      {setContent && edit ? (
+        <QuizTextSheetSectionEditor content={content} setContent={setContent} isSolvable={isSolvable} />
+      ) : (
+        <div className="jk-col stretch gap quiz-text-sheet-section-view wh-100 pn-re">
+          {isSolvable && !setSheet && (
+            <ResultHeaders
+              title={<ChunkTitle content={content} />}
+              submissions={submissions}
+              points={content.points}
+              selectedIndex={selectedIndex}
+              setSelectedIndex={setSelectedIndex}
+            >
+              {!readOnly && (
+                <ButtonLoader
+                  type="secondary"
+                  size="small"
+                  disabled={!response.trim()}
+                  onClick={async (setLoaderStatus) => {
+                    setLoaderStatus(Status.LOADING);
+                    const quizTextSubmissionDto: QuizTextSubmissionDto = {
+                      type: WorksheetType.QUIZ_TEXT,
+                      id: content.id,
+                      response,
+                    };
+                    const { url, ...options } = jukiApiManager.API_V2.worksheet.submitQuizText({
+                      params: { worksheetKey },
+                      body: quizTextSubmissionDto,
+                    });
+                    const response_ = cleanRequest<ContentResponse<object>>(await authorizedRequest(url, options));
+                    await userResults?.mutate?.();
+                    notifyResponse(response_, setLoaderStatus);
+                  }}
+                >
+                  <T className="tt-se">save</T>
+                </ButtonLoader>
+              )}
+            </ResultHeaders>
+          )}
+          {!(isSolvable && !setSheet) && <ChunkTitle content={content} />}
+          <QuizTextSheetSectionView content={content} response={response} setResponse={setResponse} readOnly={readOnly} />
+        </div>
+      )}
+      {setSheet && (
+        <FloatToolbar
+          actionButtons={getActionButtons({
+            type: WorksheetType.QUIZ_TEXT,
+            edit,
+            setModal,
+            index,
+            sheetLength,
+            setSheet,
+            onSaveEdit,
+            onCancel: () => {
+              setEdit(false);
+              _setContent(initialContent);
+            },
+          })}
+          placement="right-end"
+          outer
+        />
+      )}
+    </div>
+  );
+};

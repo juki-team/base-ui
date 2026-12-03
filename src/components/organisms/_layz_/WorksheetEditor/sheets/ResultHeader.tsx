@@ -1,4 +1,4 @@
-import { QuizOptionsSubmissionResponseDto } from '@juki-team/commons';
+import type { QuizOptionsSubmissionResponseDto, QuizTextSubmissionResponseDto } from '@juki-team/commons';
 import { Dispatch, PropsWithChildren, ReactNode, SetStateAction } from 'react';
 import { T } from '../../../../atoms';
 import { classNames } from '../../../../helpers';
@@ -43,7 +43,7 @@ export const ResultHeader = (props: PropsWithChildren<ResultHeaderProps>) => {
 
 interface ResultHeadersProps {
   title?: ReactNode;
-  submissions: QuizOptionsSubmissionResponseDto[];
+  submissions: (QuizOptionsSubmissionResponseDto | QuizTextSubmissionResponseDto)[];
   points: number;
   selectedIndex: number;
   setSelectedIndex: Dispatch<SetStateAction<number>>;

@@ -18,6 +18,7 @@ import {
   OrganizationStyles,
   ProblemVerdict,
   QuizOptionsSubmissionDto,
+  QuizTextSubmissionDto,
   QuizProblemSubmissionDto,
   Theme,
   UpsertWorksheetDto,
@@ -856,6 +857,20 @@ export class ApiManager {
           url: injectBaseUrl(
             'worksheet',
             `/${worksheetKey}/submit/quiz-options${secondaryKey ? `?secondaryKey=${secondaryKey}` : ''}`,
+          ),
+          method: HTTPMethod.POST,
+          body: JSON.stringify(body),
+        })),
+        submitQuizText: valid<
+          {
+            params: { worksheetKey: string; secondaryKey?: string };
+            body: QuizTextSubmissionDto;
+          },
+          HTTPMethod.POST
+        >(({ params: { worksheetKey, secondaryKey }, body }) => ({
+          url: injectBaseUrl(
+            'worksheet',
+            `/${worksheetKey}/submit/quiz-text${secondaryKey ? `?secondaryKey=${secondaryKey}` : ''}`,
           ),
           method: HTTPMethod.POST,
           body: JSON.stringify(body),

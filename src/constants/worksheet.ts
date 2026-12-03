@@ -6,6 +6,7 @@ import {
   QuizOptionsSheet,
   QuizProblemSheet,
   QuizScoringMode,
+  QuizTextSheet,
   RUNNER_ACCEPTED_PROGRAMMING_LANGUAGES,
   WorksheetType,
 } from '@juki-team/commons';
@@ -59,6 +60,16 @@ export const EMPTY_QUIZ_OPTIONS_SHEET = (): QuizOptionsSheet => ({
   options: [],
   multiple: false,
   scoringMode: QuizScoringMode.TOTAL,
+});
+
+export const EMPTY_QUIZ_TEXT_SHEET = (): QuizTextSheet => ({
+  id: v4(),
+  type: WorksheetType.QUIZ_TEXT,
+  title: '',
+  points: 0,
+  description: '',
+  answer: '',
+  inputType: 'text',
 });
 
 export const EMPTY_LIST_SHEET = (): ListSheet => ({

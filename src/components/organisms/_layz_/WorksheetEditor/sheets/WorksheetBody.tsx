@@ -53,6 +53,7 @@ export const WorksheetBody = forwardRef<HTMLDivElement, PropsWithChildren<Worksh
             graphSheet
             quizProblemSheet
             quizOptionsSheetType
+            quizTextSheetType
             pageDivider
             compacted
             floatToolbarPlacement="bottom"

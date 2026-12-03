@@ -5,6 +5,7 @@ import {
   JkmdSheet,
   QuizOptionsSheet,
   QuizProblemSheet,
+  QuizTextSheet,
   WorksheetType,
 } from '@juki-team/commons';
 import { Fragment } from 'react';
@@ -21,6 +22,7 @@ import { GraphSheetSection } from './GraphSheetSection';
 import { JkmdSheetSection } from './JkmdSheetSection';
 import { QuizOptionsSheetSection } from './QuizOptionsSheetSection';
 import { QuizProblemSheetSection } from './QuizProblemSheetSection';
+import { QuizTextSheetSection } from './QuizTextSheetSection';
 import { SheetSection } from './types';
 
 export const WorksheetNode = (props: WorksheetNodeProps) => {
@@ -105,6 +107,9 @@ export const WorksheetNode = (props: WorksheetNodeProps) => {
         {chunk.type === WorksheetType.QUIZ_OPTIONS && (
           <QuizOptionsSheetSection {...sectionProps as SheetSection<QuizOptionsSheet>} />
         )}
+        {chunk.type === WorksheetType.QUIZ_TEXT && (
+          <QuizTextSheetSection {...sectionProps as SheetSection<QuizTextSheet>} />
+        )}
       </div>
       {setSheet && !asSlides && (
         <div className="jk-row gap extend nowrap center jk-divider tiny editing" style={{ height: 0 }}>
@@ -116,6 +121,7 @@ export const WorksheetNode = (props: WorksheetNodeProps) => {
             graphSheet
             quizProblemSheet
             quizOptionsSheetType
+            quizTextSheetType
             pageDivider
             compacted
             floatToolbarPlacement={index === length - 1 ? 'top' : 'bottom'}

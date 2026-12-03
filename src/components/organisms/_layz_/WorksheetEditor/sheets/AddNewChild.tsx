@@ -6,6 +6,7 @@ import {
   EMPTY_LIST_SHEET,
   EMPTY_QUIZ_OPTIONS_SHEET,
   EMPTY_QUIZ_PROBLEM_SHEET,
+  EMPTY_QUIZ_TEXT_SHEET,
 } from '../../../../../constants';
 import { Button, Popover, T } from '../../../../atoms';
 import { PopoverProps } from '../../../../atoms/_lazy_/Popover/types';
@@ -23,6 +24,7 @@ interface AddNewChildProps<T extends BodyWorksheet> {
   listSheet?: boolean,
   quizProblemSheet?: boolean,
   quizOptionsSheetType?: boolean,
+  quizTextSheetType?: boolean,
   pageDivider?: boolean,
   compacted?: boolean,
   floatToolbarPlacement?: PopoverProps['placement'],
@@ -41,6 +43,7 @@ export const AddNewChild = <T extends BodyWorksheet, >(props: AddNewChildProps<T
     pageDivider,
     compacted,
     quizOptionsSheetType,
+    quizTextSheetType,
     floatToolbarPlacement,
   } = props;
   
@@ -104,6 +107,16 @@ export const AddNewChild = <T extends BodyWorksheet, >(props: AddNewChildProps<T
       });
     };
     actionButtons.push({ ...LOGO_WORKSHEET_TYPE('tiny')[WorksheetType.QUIZ_OPTIONS], onClick });
+  }
+  if (quizTextSheetType) {
+    const onClick = () => {
+      setSheet((sheet) => {
+        const newSheet = [ ...sheet ];
+        newSheet.splice(index + 1, 0, EMPTY_QUIZ_TEXT_SHEET() as T);
+        return newSheet;
+      });
+    };
+    actionButtons.push({ ...LOGO_WORKSHEET_TYPE('tiny')[WorksheetType.QUIZ_TEXT], onClick });
   }
   if (pageDivider) {
     const onClick = () => {
