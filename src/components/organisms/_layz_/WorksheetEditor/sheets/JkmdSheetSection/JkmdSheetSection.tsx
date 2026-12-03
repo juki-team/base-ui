@@ -15,7 +15,6 @@ import { authorizedRequest } from '../../../../../helpers';
 import { useJukiNotification } from '../../../../../hooks/useJukiNotification';
 import { ButtonLoader, FloatToolbar } from '../../../../../molecules';
 import { MdMathViewer } from '../../../../MdMathViewer/MdMathViewer';
-import { ChunkTitle } from '../ChunkTitle';
 import { EditSheetModal } from '../EditSheetModal';
 import { getActionButtons } from '../getActionButtons';
 import { ResultHeader } from '../ResultHeader';
@@ -86,7 +85,6 @@ export const JkmdSheetSection = (props: SheetSection<JkmdSheet>) => {
                 )}
               </ResultHeader>
             )}
-            <ChunkTitle content={content} />
             {!!text && <MdMathViewer source={text} />}
           </div>
         </div>

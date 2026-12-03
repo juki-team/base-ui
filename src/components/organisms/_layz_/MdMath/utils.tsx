@@ -72,9 +72,12 @@ export const imgAlignStyle: { [key: string]: CSSProperties } = {
   right: { display: 'block', margin: '0 0 0 auto' },
 };
 
+// the DOM id of a markdown heading, the target of ?focus= (the table of contents of the worksheets links to it)
+export const headingId = (text: string) => encodeURI(text.trim().toLowerCase().split(' ').join('-'));
+
 const wrapPageFocus = (children: ReactNode, setSearchParams: SetSearchParamsType) => {
   if (typeof children === 'string' && !!children.trim()) {
-    const id = encodeURI(`${children.trim().toLowerCase().split(' ').join('-')}`);
+    const id = headingId(children);
     
     return (
       <div
