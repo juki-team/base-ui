@@ -32,6 +32,7 @@ export const WorksheetBodies = (props: WorksheetBodiesProps) => {
     page,
     onPageChange,
     lastPageChildren,
+    renderNextPage,
     readOnly,
   } = props;
   
@@ -166,7 +167,14 @@ export const WorksheetBodies = (props: WorksheetBodiesProps) => {
         ref={containerRef}
       >
       </WorksheetBody>
-      {page < pages ? (
+      {page < pages ? (renderNextPage ? renderNextPage({
+        nextPage: page + 1,
+        goToNextPage: () => onPageChange(
+          page + 1,
+          1,
+          { name: QueryParamKey.PAGE_FOCUS, value: 'jk-worksheet-viewer-container' },
+        ),
+      }) : (
         <Button
           className="next-button"
           type="secondary"
@@ -179,7 +187,7 @@ export const WorksheetBodies = (props: WorksheetBodiesProps) => {
         >
           <T className="tt-se">next page</T>
         </Button>
-      ) : lastPageChildren}
+      )) : lastPageChildren}
     </div>
   );
 };

@@ -14,6 +14,7 @@ export interface WorksheetBodiesProps {
   subPage: number, // [1, pages]
   onPageChange: OnPageChange,
   lastPageChildren?: ReactNode,
+  renderNextPage?: (props: { nextPage: number, goToNextPage: () => void }) => ReactNode,
   readOnly: boolean,
 }
 

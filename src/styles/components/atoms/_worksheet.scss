@@ -74,11 +74,14 @@
   }
   
   .worksheet-page-title {
-    padding: 8px 12px;
+    // same side padding as the text blocks (jk-pg-rl), so the page title and the content share the left edge
+    padding: 8px var(--pad-md);
     box-sizing: border-box;
     background: var(--bc-sf-md);
     border-radius: var(--border-radius-inline);
-    font-size: 22px;
+    // above the markdown headings of the content (h1 is 1.5 x --tx-bs): the page title reads as the main one
+    font-size: calc(var(--tx-bs) * 1.75);
+    line-height: 1.25;
     font-weight: var(--weight-bold);
     color: var(--cr-pd);
     

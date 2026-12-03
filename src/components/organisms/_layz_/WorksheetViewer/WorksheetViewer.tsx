@@ -34,6 +34,7 @@ export default function WorksheetViewer(props: WorksheetViewerProps) {
     subPage: initialSubPage,
     onPageChangeRef: _onPageChangeRef,
     lastPageChildren,
+    renderNextPage,
     readOnly: initialReadOnly = false,
     withoutTableOfContents = false,
   } = props;
@@ -134,6 +135,7 @@ export default function WorksheetViewer(props: WorksheetViewerProps) {
         onPageChange={onPageChange}
         subPage={subPage}
         lastPageChildren={lastPageChildren}
+        renderNextPage={renderNextPage}
       />
     </div>
   );

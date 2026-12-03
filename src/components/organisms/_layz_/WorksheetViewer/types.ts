@@ -11,6 +11,8 @@ export interface WorksheetViewerProps {
   subPage?: number,
   onPageChangeRef?: OnPageChange,
   lastPageChildren?: ReactNode,
+  // replaces the "next page" button at the end of every page but the last one (return null to hide it)
+  renderNextPage?: (props: { nextPage: number, goToNextPage: () => void }) => ReactNode,
   readOnly?: boolean,
   withoutTableOfContents?: boolean,
 }
