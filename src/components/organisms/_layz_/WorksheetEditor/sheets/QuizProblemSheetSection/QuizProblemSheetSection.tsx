@@ -57,6 +57,7 @@ export const QuizProblemSheetSection = (props: SheetSection<QuizProblemSheet>) =
         <div className="jk-col gap stretch center quiz-problem-sheet-section-view wh-100 pn-re">
           {isSolvable && !setSheet && (
             <ResultHeader
+              title={<ChunkTitle content={content} />}
               submitted={!!lastSubmission}
               points={content.points}
               userPoints={lastSubmission?.points ?? 0}
@@ -69,7 +70,7 @@ export const QuizProblemSheetSection = (props: SheetSection<QuizProblemSheet>) =
               )}
             </ResultHeader>
           )}
-          <ChunkTitle content={content} />
+          {!(isSolvable && !setSheet) && <ChunkTitle content={content} />}
           {content.problemKey ? (
             <QuizProblemSheetSectionView content={content} worksheetKey={worksheetKey} />
           ) : (

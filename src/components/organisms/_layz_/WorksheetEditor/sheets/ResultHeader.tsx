@@ -9,15 +9,18 @@ interface ResultHeaderProps {
   isResolved: boolean;
   submitted: boolean;
   childrenTop?: ReactNode;
+  /** the title of the block, on the left of the same row (so points and status don't sit on a line of their own) */
+  title?: ReactNode;
 }
 
 export const ResultHeader = (props: PropsWithChildren<ResultHeaderProps>) => {
-  const { isResolved, submitted, points, userPoints, children, childrenTop } = props;
+  const { isResolved, submitted, points, userPoints, children, childrenTop, title } = props;
 
   // a bar at the top right of the block (was an absolute 160px column beside every block, which took that width from
   // the content of the whole page)
   return (
     <div className="jk-row gap right nowrap result-header">
+      {title && <div className="flex-1 result-header-title">{title}</div>}
       {childrenTop}
       {!!points && (
         <div
@@ -37,6 +40,7 @@ export const ResultHeader = (props: PropsWithChildren<ResultHeaderProps>) => {
 };
 
 interface ResultHeadersProps {
+  title?: ReactNode;
   submissions: QuizOptionsSubmissionResponseDto[];
   points: number;
   selectedIndex: number;
@@ -44,12 +48,13 @@ interface ResultHeadersProps {
 }
 
 export const ResultHeaders = (props: PropsWithChildren<ResultHeadersProps>) => {
-  const { points, submissions, children, selectedIndex, setSelectedIndex } = props;
+  const { points, submissions, children, selectedIndex, setSelectedIndex, title } = props;
 
   const lastSubmission = submissions.at(selectedIndex);
 
   return (
     <ResultHeader
+      title={title}
       submitted={!!lastSubmission}
       points={points}
       userPoints={lastSubmission?.points ?? 0}

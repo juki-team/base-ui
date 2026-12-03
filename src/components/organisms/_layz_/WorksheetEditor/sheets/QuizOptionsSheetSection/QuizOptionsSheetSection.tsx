@@ -82,6 +82,7 @@ export const QuizOptionsSheetSection = (props: SheetSection<QuizOptionsSheet>) =
         <div className="jk-col stretch gap quiz-options-sheet-section-view wh-100 pn-re">
           {isSolvable && !setSheet && (
             <ResultHeaders
+              title={<ChunkTitle content={content} />}
               submissions={submissions}
               points={content.points}
               selectedIndex={selectedIndex}
@@ -112,7 +113,7 @@ export const QuizOptionsSheetSection = (props: SheetSection<QuizOptionsSheet>) =
               )}
             </ResultHeaders>
           )}
-          <ChunkTitle content={content} />
+          {!(isSolvable && !setSheet) && <ChunkTitle content={content} />}
           <QuizOptionsSheetSectionView
             content={content}
             checkedOptions={checkedOptions}
