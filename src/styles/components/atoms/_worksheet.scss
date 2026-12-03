@@ -90,7 +90,7 @@
   
   .worksheet-chunk-title {
     font-size: 17px;
-    font-weight: var(--weight-bold);
+    font-weight: 600; // --weight-bold is 500, barely heavier than the text at this size
     line-height: 1.3;
     
     p {
