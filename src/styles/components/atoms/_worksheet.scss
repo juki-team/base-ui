@@ -84,6 +84,9 @@
     line-height: 1.25;
     font-weight: var(--weight-bold);
     color: var(--cr-pd);
+    // a card of its own, separated from the first block like the blocks between them (touching, their rounded corners
+    // left a notch where they met)
+    margin-bottom: var(--gap);
     
     p {
       font-size: inherit;
@@ -205,4 +208,15 @@
       background: color-mix(in srgb, var(--cr-io) 10%, transparent);
     }
   }
+}
+
+// worksheet editor: the page title is a plain input shown in heading size; block titles are a markdown editor
+.worksheet-editor-page-title-input input {
+  font-size: calc(var(--tx-bs) * 1.375);
+  font-weight: var(--weight-bold);
+  color: var(--cr-pd);
+}
+
+.worksheet-editor-block-title {
+  gap: 4px;
 }

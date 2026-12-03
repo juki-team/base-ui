@@ -1,7 +1,6 @@
 import { Children, forwardRef, PropsWithChildren } from 'react';
 import { classNames } from '../../../../helpers';
 import { WorksheetBodyProps } from '../types';
-import { MdMath } from '../../MdMath';
 import { AddNewChild } from './AddNewChild';
 import { WorksheetNode } from './WorksheetNode';
 
@@ -27,7 +26,7 @@ export const WorksheetBody = forwardRef<HTMLDivElement, PropsWithChildren<Worksh
       {!!sheetPage.header.title && !setSheet && (
         // the title of the page as a heading (it was rendered as one more markdown block, plain text)
         <div className="worksheet-page-title wh-100">
-          <MdMath source={sheetPage.header.title} flatView />
+          {sheetPage.header.title}
         </div>
       )}
       {Children.toArray(sheetPage.content.map((chunk, index) => (

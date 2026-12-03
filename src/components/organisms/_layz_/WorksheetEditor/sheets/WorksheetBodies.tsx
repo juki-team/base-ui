@@ -11,11 +11,10 @@ import {
 } from '@juki-team/commons';
 import { useCallback, useRef, useState } from 'react';
 import { QueryParamKey } from '../../../../../enums';
-import { Button, T } from '../../../../atoms';
+import { Button, Input, T } from '../../../../atoms';
 import { DeleteIcon, SettingsIcon } from '../../../../atoms/server';
 import { classNames } from '../../../../helpers';
 import { NotUndefined } from '../../../../types';
-import { MdMathEditor } from '../../MdMathEditor';
 import type { WorksheetBodiesProps, WorksheetBodyProps } from '../types';
 import { EditSheetModal } from './EditSheetModal';
 import { WorksheetBody } from './WorksheetBody';
@@ -77,12 +76,14 @@ export const WorksheetBodies = (props: WorksheetBodiesProps) => {
         <div className="jk-col stretch bc-sf-md jk-br-ie jk-pg-sm worksheet-editor-page-title" key={`${page}`}>
           <T className="tt-se tx-s cr-g3">page title</T>
           <div className="jk-row gap nowrap">
-            <div className="flex-1 worksheet-page-title" style={{ minWidth: 0 }}>
-              <MdMathEditor
+            {/* the page title is a label (table of contents, breadcrumbs, summary), not markdown: a plain input */}
+            <div className="flex-1 worksheet-editor-page-title-input" style={{ minWidth: 0 }}>
+              <Input
                 value={sheetPage.header.title}
                 onChange={(title) => {
                   setPageSheets({ ...sheetPage.header, title }, sheetPage.content);
                 }}
+                expand
               />
             </div>
           <Button

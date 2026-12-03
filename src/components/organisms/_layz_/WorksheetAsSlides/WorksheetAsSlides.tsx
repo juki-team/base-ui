@@ -10,7 +10,6 @@ import { useUserStore } from '../../../../stores/user/useUserStore';
 import { DetectRequestAnimationFrame } from '../../../atoms';
 import { useFetcher } from '../../../hooks/useFetcher';
 import type { UserResultsType } from '../../../types';
-import { MdMath } from '../MdMath';
 import { WorksheetNode } from '../WorksheetEditor/sheets/WorksheetNode';
 import type { WorksheetAsSlidesProps } from './types';
 
@@ -62,7 +61,10 @@ export default function WorksheetAsSlides(props: WorksheetAsSlidesProps) {
           data-background-image={slides.titleBackgroundImage}
         >
           <DetectRequestAnimationFrame name="WorksheetAsSlides" />
-          <MdMath source={sheet.header.title} detectRequestAnimationFrame />
+          {/* the page title is plain text: rendered as the heading of the page cover */}
+          <div className="jk-md-math">
+            <h1>{sheet.header.title}</h1>
+          </div>
         </section>,
       ],
       sheet.content.map((chunk, index) => (

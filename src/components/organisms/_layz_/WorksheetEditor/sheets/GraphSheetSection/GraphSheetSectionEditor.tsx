@@ -1,11 +1,12 @@
 import { GraphSheet } from '@juki-team/commons';
 import { useState } from 'react';
 import { DEFAULT_GRAPH } from '../../../../../../constants';
-import { Button, Input, T } from '../../../../../atoms';
+import { Button } from '../../../../../atoms';
 import { AddIcon, ArrowBackIcon, ArrowForwardIcon, DeleteIcon } from '../../../../../atoms/server';
 import { classNames } from '../../../../../helpers';
 import { GraphvizEditor } from '../../../../GraphvizEditor/GraphvizEditor';
 import { SetContentType } from '../../types';
+import { BlockTitleField } from '../TitlePointsFields';
 
 interface GraphSheetSectionProps {
   content: GraphSheet;
@@ -17,13 +18,7 @@ export const GraphSheetSectionEditor = ({ content, setContent }: GraphSheetSecti
 
   return (
     <div className="jk-col stretch left wh-100 jk-pg-sm br-ht jk-br-ie">
-      <Input
-        label={<T className="tt-se">title</T>}
-        labelPlacement="top"
-        value={content.title}
-        onChange={(title) => setContent((prevState) => ({ ...prevState, title }))}
-        expand
-      />
+      <BlockTitleField value={content.title} onChange={(title) => setContent((prevState) => ({ ...prevState, title }))} />
       {content.dots?.[frame] && (
         <GraphvizEditor
           value={content.dots[frame]}

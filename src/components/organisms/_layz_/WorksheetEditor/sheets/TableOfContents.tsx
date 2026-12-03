@@ -105,7 +105,7 @@ export const TableOfContents = ({ sheetsInPages, onPageChange, page, subPage }: 
                 >
                   <div className="jk-row gap nowrap left fw-bd">
                     <span className="worksheet-table-of-contents-index">{index + 1}</span>
-                    <MdMath source={header.title} flatView className="jk-col" />
+                    <span className="jk-col">{header.title}</span>
                   </div>
                   {!!items.length && (
                     <div

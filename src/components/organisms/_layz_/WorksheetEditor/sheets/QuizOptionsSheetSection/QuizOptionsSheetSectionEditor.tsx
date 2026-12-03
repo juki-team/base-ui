@@ -5,6 +5,7 @@ import { AddIcon } from '../../../../../atoms/server';
 import { classNames } from '../../../../../helpers';
 import { MdMathEditor } from '../../../MdMathEditor';
 import type { SetContentType } from '../../types';
+import { BlockTitleField } from '../TitlePointsFields';
 
 interface QuizOptionsSheetSectionEditorProps {
   content: QuizOptionsSheet;
@@ -62,13 +63,7 @@ export const QuizOptionsSheetSectionEditor = ({ content, setContent, isSolvable 
           </>
         )}
       </div>
-      <Input
-        label={<T className="tt-se">title</T>}
-        labelPlacement="top"
-        value={content.title}
-        onChange={(title) => setContent((prevState) => ({ ...prevState, title }))}
-        expand
-      />
+      <BlockTitleField value={content.title} onChange={(title) => setContent((prevState) => ({ ...prevState, title }))} />
       <div className="jk-col stretch">
         <T className="tt-se fw-bd">description</T>
         <MdMathEditor
