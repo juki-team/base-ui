@@ -1,7 +1,7 @@
-import { WorksheetType } from '@juki-team/commons';
 import { Children, forwardRef, PropsWithChildren } from 'react';
 import { classNames } from '../../../../helpers';
 import { WorksheetBodyProps } from '../types';
+import { MdMath } from '../../MdMath';
 import { AddNewChild } from './AddNewChild';
 import { WorksheetNode } from './WorksheetNode';
 
@@ -25,20 +25,10 @@ export const WorksheetBody = forwardRef<HTMLDivElement, PropsWithChildren<Worksh
       ref={ref}
     >
       {!!sheetPage.header.title && !setSheet && (
-        <WorksheetNode
-          worksheetKey={worksheetKey}
-          sheet={[ {
-            type: WorksheetType.JK_MD,
-            content: sheetPage.header.title,
-            id: '',
-            title: '',
-            points: 0,
-          } ]}
-          index={0}
-          length={1}
-          readOnly
-          isSolvable={false}
-        />
+        // the title of the page as a heading (it was rendered as one more markdown block, plain text)
+        <div className="worksheet-page-title wh-100">
+          <MdMath source={sheetPage.header.title} flatView />
+        </div>
       )}
       {Children.toArray(sheetPage.content.map((chunk, index) => (
         <WorksheetNode

@@ -21,7 +21,7 @@ export const TableOfContents = ({ sheetsInPages, onPageChange, page, subPage }: 
         const isHeaderSelected = !(page !== index + 1 || subPage !== 1);
 
         return (
-          <div key={index} className={classNames('jk-col stretch jk-br-ie', { 'bc-ht-lt': page === index + 1 })}>
+          <div key={index} className={classNames('jk-col stretch worksheet-table-of-contents-page', { selected: page === index + 1 })}>
             <Collapse
               header={({ toggle, Icon }) => (
                 <div
@@ -67,7 +67,7 @@ export const TableOfContents = ({ sheetsInPages, onPageChange, page, subPage }: 
                     return (
                       <div
                         className={classNames('jk-row nowrap gap left stretch jk-br-ie worksheet-table-of-contents-item', {
-                          'fw-bd cr-pr selected': subTitleSelected,
+                          'fw-bd selected': subTitleSelected,
                           hoverable: !subTitleSelected && !!onPageChange,
                         })}
                         key={`${chunk.title}-${subIndex}`}

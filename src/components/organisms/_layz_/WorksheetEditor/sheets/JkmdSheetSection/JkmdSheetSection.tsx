@@ -49,42 +49,43 @@ export const JkmdSheetSection = (props: SheetSection<JkmdSheet>) => {
         <JkmdSheetSectionEditor content={content} setContent={setContent} isSolvable={!!isSolvable} />
       ) : (
         <div className="jk-col gap stretch jk-md-sheet-section-view wh-100 pn-re">
-          {isSolvable && !setSheet && text && (
-            <ResultHeader
-              submitted={!!lastSubmission}
-              points={content.points}
-              userPoints={lastSubmission?.points ?? 0}
-              isResolved={!!lastSubmission?.isCompleted}
-            >
-              {!readOnly && (
-                <ButtonLoader
-                  type="secondary"
-                  size="small"
-                  data-tooltip-id="jk-tooltip"
-                  data-tooltip-content={lastSubmission?.read ? 'mark as unread' : 'mark as read'}
-                  onClick={async (setLoaderStatus) => {
-                    setLoaderStatus(Status.LOADING);
-                    const jkMdSubmissionDto: JkmdSubmissionDto = {
-                      type: WorksheetType.JK_MD,
-                      id: content.id,
-                      read: !lastSubmission?.read,
-                    };
-                    const { url, ...options } = jukiApiManager.API_V2.worksheet.submitJkMd({
-                      params: { worksheetKey },
-                      body: jkMdSubmissionDto,
-                    });
-                    const response = cleanRequest<ContentResponse<{}>>(await authorizedRequest(url, options));
-                    await userResults?.mutate?.();
-                    notifyResponse(response, setLoaderStatus);
-                  }}
-                  icon={<InputCheckbox checked={!!lastSubmission?.read} onChange={() => null} />}
-                >
-                  <T className="tt-se">{lastSubmission?.read ? '_read' : 'unread'}</T>
-                </ButtonLoader>
-              )}
-            </ResultHeader>
-          )}
           <div className="jk-pg-rl wh-100 bc-sf-md">
+            {isSolvable && !setSheet && text && (
+              <ResultHeader
+                floating
+                submitted={!!lastSubmission}
+                points={content.points}
+                userPoints={lastSubmission?.points ?? 0}
+                isResolved={!!lastSubmission?.isCompleted}
+              >
+                {!readOnly && (
+                  <ButtonLoader
+                    type="secondary"
+                    size="small"
+                    data-tooltip-id="jk-tooltip"
+                    data-tooltip-content={lastSubmission?.read ? 'mark as unread' : 'mark as read'}
+                    onClick={async (setLoaderStatus) => {
+                      setLoaderStatus(Status.LOADING);
+                      const jkMdSubmissionDto: JkmdSubmissionDto = {
+                        type: WorksheetType.JK_MD,
+                        id: content.id,
+                        read: !lastSubmission?.read,
+                      };
+                      const { url, ...options } = jukiApiManager.API_V2.worksheet.submitJkMd({
+                        params: { worksheetKey },
+                        body: jkMdSubmissionDto,
+                      });
+                      const response = cleanRequest<ContentResponse<{}>>(await authorizedRequest(url, options));
+                      await userResults?.mutate?.();
+                      notifyResponse(response, setLoaderStatus);
+                    }}
+                    icon={<InputCheckbox checked={!!lastSubmission?.read} onChange={() => null} />}
+                  >
+                    <T className="tt-se">{lastSubmission?.read ? '_read' : 'unread'}</T>
+                  </ButtonLoader>
+                )}
+              </ResultHeader>
+            )}
             <ChunkTitle content={content} />
             {!!text && <MdMathViewer source={text} />}
           </div>

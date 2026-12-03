@@ -38,10 +38,52 @@
     // points and status of each block: a bar at its top right (see ResultHeader), not a column beside it
     .result-header {
       padding: 4px 0;
+      min-width: 0;
       
       .jk-button {
         width: auto;
       }
+      
+      // the title can shrink (ellipsis), the points never: they were cut at the right edge
+      .result-header-title {
+        min-width: 0;
+        overflow: hidden;
+      }
+      
+      .result-header-points {
+        flex-shrink: 0;
+        border: 1px solid var(--cr-ht-lt);
+      }
+      
+      // inside a text block: floated at its top right, the text wraps around it (no row of its own)
+      &.floating {
+        float: right;
+        padding: 0;
+        margin: 8px 0 8px 12px;
+      }
+    }
+  }
+  
+  .worksheet-page-title {
+    padding: 4px 0;
+    font-size: 22px;
+    font-weight: var(--weight-bold);
+    color: var(--cr-pd);
+    
+    p {
+      font-size: inherit;
+      text-align: left;
+    }
+  }
+  
+  .worksheet-chunk-title {
+    font-size: 17px;
+    font-weight: var(--weight-bold);
+    line-height: 1.3;
+    
+    p {
+      font-size: inherit;
+      text-align: left;
     }
   }
   
@@ -83,8 +125,8 @@
   }
 }
 
-// table of contents of the worksheet viewer and of its modal: one selection mark (the page background), readable size,
-// left-aligned titles (the markdown paragraphs are justified, which spread short titles across the line)
+// table of contents of the worksheet viewer and of its modal: one level of emphasis (no grey page box with a white item
+// box inside): the open page has its number filled, the open block primary text on a light primary background
 .worksheet-table-of-contents {
   .jk-md-math p {
     text-align: left;
@@ -101,8 +143,17 @@
     background: var(--cr-ht-lt);
   }
   
+  .worksheet-table-of-contents-page {
+    padding: 2px 0;
+    
+    &.selected .worksheet-table-of-contents-index {
+      background: var(--cr-io);
+      color: var(--cr-we);
+    }
+  }
+  
   .worksheet-table-of-contents-items {
-    padding: 0 4px 4px 28px;
+    padding: 0 0 4px 28px;
   }
   
   .worksheet-table-of-contents-item {
@@ -111,7 +162,8 @@
     cursor: pointer;
     
     &.selected {
-      background: var(--cr-we);
+      color: var(--cr-io);
+      background: color-mix(in srgb, var(--cr-io) 10%, transparent);
     }
   }
 }
