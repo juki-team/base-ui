@@ -1,4 +1,4 @@
-import { type CodeEditorTestCases, type ProblemDataResponseDto, SubmissionRunStatus } from '@juki-team/commons';
+import { type CodeEditorTestCases, type ProblemDataResponseDto, ProblemType, SubmissionRunStatus } from '@juki-team/commons';
 import { ReactNode } from 'react';
 import { useJudge } from '../../../hooks/useJudge';
 import { UserCodeEditor } from '../../../organisms/_layz_/UserCodeEditor';
@@ -45,6 +45,9 @@ export const ProblemCodeEditor = <T, >(props: ProblemCodeEditorProps<T>) => {
     };
   });
   
+  // an interactive problem needs its interactor, which the IDE can't run yet: only the editor, to submit
+  const withoutRunCode = problem.judge.isExternal || problem.settings.type === ProblemType.INTERACTIVE;
+
   const { languages } = useJudge<T>({
     key: problem.judge.key,
     isExternal: problem.judge.isExternal,
@@ -57,13 +60,13 @@ export const ProblemCodeEditor = <T, >(props: ProblemCodeEditorProps<T>) => {
       leftButtons={codeEditorLeftButtons}
       centerButtons={codeEditorCenterButtons}
       rightButtons={codeEditorRightButtons}
-      initialTestCases={!problem.judge.isExternal
+      initialTestCases={!withoutRunCode
         ? initialTestCases
         : undefined}
-      enableAddCustomSampleCases={!problem.judge.isExternal}
+      enableAddCustomSampleCases={!withoutRunCode}
       expandPosition={expandPosition}
-      withoutRunCodeButton={problem.judge.isExternal}
-      onlyCodeEditor={problem.judge.isExternal}
+      withoutRunCodeButton={withoutRunCode}
+      onlyCodeEditor={withoutRunCode}
     />
   );
 };
