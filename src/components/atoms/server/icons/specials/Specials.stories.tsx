@@ -42,6 +42,17 @@ export const Regular: FC<BasicIconProps> = (args) => {
         <div className="jk-row" style={{ color: color.hex }}>
           <BalloonIcon percent={percent} {...args} />
         </div>
+        <div className="jk-row gap" style={{ color: color.hex }}>
+          outline:
+          <BalloonIcon percent={percent} outline {...args} />
+        </div>
+        <div className="jk-row gap">
+          white and black, with and without outline:
+          <BalloonIcon style={{ color: '#ffffff' }} {...args} />
+          <BalloonIcon style={{ color: '#ffffff' }} outline {...args} />
+          <BalloonIcon style={{ color: '#000000' }} {...args} />
+          <BalloonIcon style={{ color: '#000000' }} outline {...args} />
+        </div>
       </div>
       <div className="jk-divider" />
       <div className="jk-row block gap">

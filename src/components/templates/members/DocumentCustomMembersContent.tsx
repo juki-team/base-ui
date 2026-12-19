@@ -16,11 +16,11 @@ import { UserChip, UsersSelector } from '../../organisms';
 import { InfoIIcon } from '../../server';
 import type { DocumentCustomMembersContentProps } from './types';
 
-function PrintUsers({
+export function PrintUsers({
   members,
   renderMember,
 }: {
-  members?: EntityMembersResponseDto['spectators'];
+  members?: { [key: string]: DocumentMemberResponseDto };
   renderMember?: (member: DocumentMemberResponseDto) => ReactNode;
 }) {
   const users = Object.values(members || {});
