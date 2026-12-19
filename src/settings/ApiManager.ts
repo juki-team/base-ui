@@ -48,6 +48,10 @@ const injectPage = (path: string, page: number, pageSize: number) => {
   return addAnd(addQuery(path)) + `page=${page}&pageSize=${pageSize}`;
 };
 
+/** The page params when both are given; the path as it is otherwise (an endpoint that answers every row without them). */
+const withPage = (path: string, page: number | undefined, pageSize: number | undefined) =>
+  page && pageSize ? injectPage(path, page, pageSize) : path;
+
 const injectSort = (path: string, sortUrl: string | undefined) => {
   return sortUrl ? addAnd(addQuery(path)) + sortUrl : path;
 };
@@ -204,14 +208,15 @@ export class ApiManager {
           url: injectBaseUrl('user', `/my-sessions`),
           method: HTTPMethod.GET,
         })),
-        getAllOnlineUsers: valid<{ params: { filterUrl?: string; sortUrl?: string } }>(
-          ({ params: { filterUrl, sortUrl } }) => ({
-            url: injectSort(injectFilter(injectBaseUrl('user', `/all-online-users`), filterUrl), sortUrl),
+        // by page with page and pageSize (the API answers every valid session without them)
+        getAllOnlineUsers: valid<{ params: { page?: number; pageSize?: number; filterUrl?: string; sortUrl?: string } }>(
+          ({ params: { page, pageSize, filterUrl, sortUrl } }) => ({
+            url: injectSort(injectFilter(withPage(injectBaseUrl('user', `/all-online-users`), page, pageSize), filterUrl), sortUrl),
             method: HTTPMethod.GET,
           }),
         ),
-        getOnlineUsers: valid<{ params: { filterUrl?: string; sortUrl?: string } }>(({ params: { filterUrl, sortUrl } }) => ({
-          url: injectSort(injectFilter(injectBaseUrl('user', `/online-users`), filterUrl), sortUrl),
+        getOnlineUsers: valid<{ params: { page?: number; pageSize?: number; filterUrl?: string; sortUrl?: string } }>(({ params: { page, pageSize, filterUrl, sortUrl } }) => ({
+          url: injectSort(injectFilter(withPage(injectBaseUrl('user', `/online-users`), page, pageSize), filterUrl), sortUrl),
           method: HTTPMethod.GET,
         })),
         deleteOldSessions: valid<void, HTTPMethod.POST>(() => ({
