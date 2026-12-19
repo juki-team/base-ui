@@ -20,6 +20,7 @@ export { EntityUpdateLayout } from './EntityUpdateLayout/EntityUpdateLayout';
 export { DocumentCustomMembersContent } from './members/DocumentCustomMembersContent';
 export { DocumentMembersButton } from './members/DocumentMembersButton';
 export { DocumentMembersContent } from './members/DocumentMembersContent';
+export { MembersUsersGroupContent } from './members/MembersUsersGroupContent';
 export { ProblemAdminActionsField } from './problem/ProblemAdminActionsField';
 export { ProblemCrawlerField } from './problem/ProblemCrawlerField';
 export { ProblemKeyField } from './problem/ProblemKeyField';

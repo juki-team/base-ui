@@ -61,6 +61,8 @@ export enum ContestTab {
   MEMBERS = 'members',
   EVENTS = 'events',
   DELETE = 'delete',
+  // the staff task queue of an on-site contest (balloons, print requests)
+  STAFF = 'staff',
 }
 
 export enum ProfileTab {

@@ -66,3 +66,13 @@ export interface DocumentMembersContentProps extends DocumentCustomMembersConten
   // guests?: { name?: string, description?: ReactNode, closeable?: boolean, readOnly?: boolean },
   // spectators?: { name?: string, description?: ReactNode, closeable?: boolean, readOnly?: boolean },
 }
+
+// a group of users of a document outside its EntityMembers, e.g. the staff of a contest
+export interface MembersUsersGroupContentProps {
+  name: string;
+  description?: ReactNode;
+  users: { [key: string]: DocumentMemberResponseDto };
+  // without it the group is read only
+  setUsers?: (users: { [key: string]: DocumentMemberResponseDto }) => void;
+  renderMember?: (member: DocumentMemberResponseDto) => ReactNode;
+}
