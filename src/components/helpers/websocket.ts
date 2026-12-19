@@ -2,6 +2,7 @@ import {
   getWebSocketResponseEventKey,
   isSubscribeCodeRunStatusWebSocketEventDto,
   isSubscribeContestChangesWebSocketEventDto,
+  isSubscribeContestStaffTasksWebSocketEventDto,
   isSubscribeGetDataWebSocketEventDto,
   isSubscribeProblemCrawledWebSocketEventDto,
   isSubscribeSubmissionRunStatusWebSocketEventDto,
@@ -10,6 +11,7 @@ import {
   isSubscribeUserNotificationWebSocketEventDto,
   isUnsubscribeCodeRunStatusWebSocketEventDto,
   isUnsubscribeContestChangesWebSocketEventDto,
+  isUnsubscribeContestStaffTasksWebSocketEventDto,
   isUnsubscribeGetDataWebSocketEventDto,
   isUnsubscribeProblemCrawledWebSocketEventDto,
   isUnsubscribeSubmissionRunStatusWebSocketEventDto,
@@ -50,6 +52,9 @@ export function getKeyWebSocketEventDto(event: WebSocketSubscribeEventDto | WebS
   if (isSubscribeContestChangesWebSocketEventDto(event) || isUnsubscribeContestChangesWebSocketEventDto(event)) {
     return getWebSocketResponseEventKey(WebSocketResponseEvent.CONTEST_CHANGES, event.clientId, event.contestKey);
   }
+  if (isSubscribeContestStaffTasksWebSocketEventDto(event) || isUnsubscribeContestStaffTasksWebSocketEventDto(event)) {
+    return getWebSocketResponseEventKey(WebSocketResponseEvent.CONTEST_STAFF_TASKS_CHANGES, event.clientId, event.contestKey);
+  }
   if (isSubscribeSubmissionsJudgingWebSocketEventDto(event) || isUnsubscribeSubmissionsJudgingWebSocketEventDto(event)) {
     // one key for every table, see getWebSocketResponseEventKeyOfResponse
     return getWebSocketResponseEventKey(WebSocketResponseEvent.SUBMISSION_JUDGING, event.clientId, '*');
@@ -78,6 +83,9 @@ export function getUnsubscribeEvent(event: WebSocketSubscribeEventDto): WebSocke
   }
   if (isSubscribeContestChangesWebSocketEventDto(event)) {
     return { ...event, event: WebSocketSubscriptionEvent.UNSUBSCRIBE_CONTEST_CHANGES };
+  }
+  if (isSubscribeContestStaffTasksWebSocketEventDto(event)) {
+    return { ...event, event: WebSocketSubscriptionEvent.UNSUBSCRIBE_CONTEST_STAFF_TASKS };
   }
 
   if (isSubscribeUserNotificationWebSocketEventDto(event)) {
