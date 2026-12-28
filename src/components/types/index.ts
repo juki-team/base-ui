@@ -238,6 +238,9 @@ export interface AuthorizedRequestType<Method extends HTTPMethod = HTTPMethod.GE
   next?: NextFetchRequestConfig;
 }
 
+/** What every jukiApiManager.API_V2 endpoint returns: the URL plus the options of `authorizedRequest`. */
+export type ApiRequest<Method extends HTTPMethod = HTTPMethod.GET> = { url: string } & AuthorizedRequestType<Method>;
+
 export type LoaderStatusType = Status;
 
 export type SetLoaderStatusType = (status: Status | ((props: LoaderStatusType) => LoaderStatusType)) => void;

@@ -23,6 +23,7 @@ import {
   JudgeLanguage,
   Language,
   OrganizationPlan,
+  type OrganizationResourceSpecificationsResponseDto,
   OrganizationStyles,
   ProblemVerdict,
   QuizOptionsSubmissionDto,
@@ -44,7 +45,7 @@ import {
 import type { ErrorInfo } from 'react';
 import { RowDataType } from '../components/molecules/_lazy_/DataGrid/types';
 import {
-  AuthorizedRequestType,
+  ApiRequest,
   SignInPayloadDto,
   SignUpPayloadDto,
   UpdatePasswordPayloadDto,
@@ -86,7 +87,7 @@ type ClassSessionParams = ClassCycleParams & { sessionId: string };
 
 type ClassAssignmentParams = ClassSessionParams & { assignmentId: string };
 
-type ResponseAPI<M extends HTTPMethod = HTTPMethod.GET> = { url: string } & AuthorizedRequestType<M>;
+type ResponseAPI<M extends HTTPMethod = HTTPMethod.GET> = ApiRequest<M>;
 
 export class ApiManager {
   get API_V2() {
@@ -1053,6 +1054,20 @@ export class ApiManager {
             method: HTTPMethod.GET,
           }),
         ),
+        // the API keeps every field the body leaves out (e.g. { highPerformanceRunner: { taskDefinition } } keeps its min/max)
+        updateResourceSpecifications: valid<
+          {
+            params: { organizationKey: string };
+            body: {
+              [K in keyof OrganizationResourceSpecificationsResponseDto]?: Partial<OrganizationResourceSpecificationsResponseDto[K]>;
+            };
+          },
+          HTTPMethod.POST
+        >(({ params: { organizationKey }, body }) => ({
+          url: injectOrganization(injectBaseUrl('organization', '/resource-specifications'), organizationKey),
+          method: HTTPMethod.POST,
+          body: JSON.stringify(body),
+        })),
         getEmailData: valid<{ params: { organizationKey: string } } | void>(
           ({ params: { organizationKey } } = { params: { organizationKey: '' } }) => ({
             url: injectOrganization(injectBaseUrl('organization', '/email-data'), organizationKey),
@@ -1737,10 +1752,19 @@ export class ApiManager {
           method: HTTPMethod.GET,
         })),
         getProblemStats: valid<{
-          params: { organizationKey?: string; problemKey: string; startsAt: number; endsAt: number };
-        }>(({ params: { organizationKey, problemKey, startsAt, endsAt } }) => ({
+          params: {
+            organizationKey?: string;
+            problemKey: string;
+            startsAt: number;
+            endsAt: number;
+            groupBy?: GroupByTimestampKey[];
+          };
+        }>(({ params: { organizationKey, problemKey, startsAt, endsAt, groupBy } }) => ({
           url: injectOrganization(
-            injectBaseUrl('statistics', `/problem/${problemKey}?startsAt=${startsAt}&endsAt=${endsAt}`),
+            injectBaseUrl(
+              'statistics',
+              `/problem/${problemKey}?startsAt=${startsAt}&endsAt=${endsAt}${groupBy ? `&groupBy=${groupBy.join(',')}` : ''}`,
+            ),
             organizationKey,
           ),
           method: HTTPMethod.GET,

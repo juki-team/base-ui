@@ -1,11 +1,13 @@
 import {
   DocumentMemberResponseDto,
   EntityAccess,
+  type EntityMembersDto,
   EntityMembersResponseDto,
+  type HTTPMethod,
   UserOrganizationBasicInfoResponseDto,
 } from '@juki-team/commons';
 import { Dispatch, ReactNode, SetStateAction } from 'react';
-import { ButtonSizeType } from '../../types';
+import { type ApiRequest, ButtonSizeType } from '../../types';
 
 type MemberObj = {
   name?: string;
@@ -44,17 +46,28 @@ interface DocCommon extends Pick<
 
 export interface DocumentMembersButton1Props extends DocCommon {
   onSave: (members: EntityMembersResponseDto, close: () => void) => Promise<void>;
+  saveApi?: never;
   saveUrl?: never;
   reloadDocument?: never;
 }
 
 export interface DocumentMembersButton2Props extends DocCommon {
   onSave?: never;
+  saveApi?: never;
+  /** @deprecated use `saveApi`, which takes the endpoint of jukiApiManager.API_V2 (PUT is assumed here). */
   saveUrl: string;
   reloadDocument?: () => Promise<void | string>;
 }
 
-export type DocumentMembersButtonProps = DocumentMembersButton1Props | DocumentMembersButton2Props;
+export interface DocumentMembersButton3Props extends DocCommon {
+  onSave?: never;
+  /** The updateMembers endpoint of jukiApiManager.API_V2, e.g. `(body) => jukiApiManager.API_V2.contest.updateMembers({ params: { key }, body })`. */
+  saveApi: (body: { members: EntityMembersDto }) => ApiRequest<HTTPMethod.PUT>;
+  saveUrl?: never;
+  reloadDocument?: () => Promise<void | string>;
+}
+
+export type DocumentMembersButtonProps = DocumentMembersButton1Props | DocumentMembersButton2Props | DocumentMembersButton3Props;
 
 export interface DocumentMembersContentProps extends DocumentCustomMembersContentProps {
   // members: EntityMembersResponseDto,

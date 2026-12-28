@@ -7,11 +7,12 @@ import { useMatchMutate } from '../../hooks/useMatchMutate';
 import { TabsInlineButton, TabsInlineButtonLoader } from '../../molecules';
 import { CheckUnsavedChanges } from '../../organisms';
 import { CloseIcon, SaveIcon } from '../../server';
+import type { ApiRequest } from '../../types';
 import type { EntityUpdateLayoutProps } from './types';
 
 export function EntityUpdateLayout<T, U, V>(props: EntityUpdateLayoutProps<T, U, V>) {
   
-  const { Cmp, entity: initialEntity, entityKey, viewRoute, updateApiURL, viewApiURL, toEntityUpsert } = props;
+  const { Cmp, entity: initialEntity, entityKey, viewRoute, updateApi, updateApiURL, viewApiURL, toEntityUpsert } = props;
   
   const pushRoute = useRouterStore(state => state.pushRoute);
   const { notifyResponse } = useJukiNotification();
@@ -36,13 +37,10 @@ export function EntityUpdateLayout<T, U, V>(props: EntityUpdateLayoutProps<T, U,
       icon={<SaveIcon />}
       onClick={async (setLoaderStatus) => {
         setLoaderStatus(Status.LOADING);
-        const response = cleanRequest<ContentResponse<string>>(await authorizedRequest(
-          updateApiURL(entityData)(entityKey),
-          {
-            method: HTTPMethod.PUT,
-            body: JSON.stringify(toEntityUpsert(entityData)),
-          },
-        ));
+        const { url, ...options }: ApiRequest<HTTPMethod.PUT> = updateApi
+          ? updateApi(entityKey, toEntityUpsert(entityData))
+          : { url: updateApiURL!(entityData)(entityKey), method: HTTPMethod.PUT, body: JSON.stringify(toEntityUpsert(entityData)) };
+        const response = cleanRequest<ContentResponse<string>>(await authorizedRequest(url, options));
         if (notifyResponse(response, setLoaderStatus)) {
           setLoaderStatus(Status.LOADING);
           await mutate(viewApiURL(entityKey));

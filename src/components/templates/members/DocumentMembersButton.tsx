@@ -13,6 +13,7 @@ import { authorizedRequest } from '../../helpers';
 import { useJukiNotification } from '../../hooks/useJukiNotification';
 import { ButtonAction } from '../../molecules';
 import { DocumentMembersModal } from './DocumentMembersModal/DocumentMembersModal';
+import type { ApiRequest } from '../../types';
 import type { DocumentMembersButtonProps } from './types';
 
 export function DocumentMembersButton(props: PropsWithChildren<DocumentMembersButtonProps>) {
@@ -22,6 +23,7 @@ export function DocumentMembersButton(props: PropsWithChildren<DocumentMembersBu
     documentOwner,
     documentName,
     onSave: initialOnSave,
+    saveApi,
     saveUrl,
     reloadDocument,
     copyLink,
@@ -56,12 +58,10 @@ export function DocumentMembersButton(props: PropsWithChildren<DocumentMembersBu
           participants: Object.keys(members.participants),
         },
       };
-      const response = cleanRequest<ContentResponse<string>>(
-        await authorizedRequest(saveUrl!, {
-          method: HTTPMethod.PUT,
-          body: JSON.stringify(worksheetToPatch),
-        }),
-      );
+      const { url, ...options }: ApiRequest<HTTPMethod.PUT> = saveApi
+        ? saveApi(worksheetToPatch)
+        : { url: saveUrl!, method: HTTPMethod.PUT, body: JSON.stringify(worksheetToPatch) };
+      const response = cleanRequest<ContentResponse<string>>(await authorizedRequest(url, options));
       await reloadDocument?.();
       notifyResponse(response);
       close();
