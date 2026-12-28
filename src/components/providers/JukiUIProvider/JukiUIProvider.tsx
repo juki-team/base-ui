@@ -27,6 +27,7 @@ export const JukiUIProvider = ({
   const setProps = useUIStore(store => store.setProps);
   const isLoaded = useUIStore(store => store.components.loaded);
   const deleteSearchParams = useRouterStore(state => state.deleteSearchParams);
+  const reloadRoute = useRouterStore(state => state.reloadRoute);
   const searchParams = useRouterStore(state => state.searchParams);
   const { isLogged } = useUserStore(state => state.user);
   const LinkCmp: FC<LinkCmpProps> = useCallback(({ href, ...restProps }) => {
@@ -54,13 +55,12 @@ export const JukiUIProvider = ({
   }, [ ref, setProps ]);
   
   useEffect(() => {
-    if (isLogged && (searchParams.has(QueryParamKey.SIGN_IN))) {
-      deleteSearchParams({ name: QueryParamKey.SIGN_IN });
+    if (isLogged && (searchParams.has(QueryParamKey.SIGN_IN) || searchParams.has(QueryParamKey.SIGN_UP))) {
+      deleteSearchParams([ { name: QueryParamKey.SIGN_IN }, { name: QueryParamKey.SIGN_UP } ]);
+      // removing these params doesn't navigate: the server has to render the page again with the new session
+      void reloadRoute();
     }
-    if (isLogged && (searchParams.has(QueryParamKey.SIGN_UP))) {
-      deleteSearchParams({ name: QueryParamKey.SIGN_UP });
-    }
-  }, [ isLogged, searchParams, deleteSearchParams ]);
+  }, [ isLogged, searchParams, deleteSearchParams, reloadRoute ]);
   
   return (
     <MotionConfig transition={{ duration: Duration.NORMAL }}>

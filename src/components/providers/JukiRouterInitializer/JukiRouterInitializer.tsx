@@ -13,6 +13,36 @@ import type {
 } from '../../types';
 import { JukiRouterInitializerProps } from './types';
 
+// params that only open or close a modal: the server render doesn't depend on them
+const CLIENT_ONLY_PARAMS = new Set<string>([ QueryParamKey.SIGN_IN, QueryParamKey.SIGN_UP ]);
+
+type SearchParamEntry = { name: string, value?: string | string[] };
+
+const toArray = <T, >(value: T | T[]): T[] => Array.isArray(value) ? value : [ value ];
+
+const isClientOnly = (entries: SearchParamEntry | SearchParamEntry[]) => (
+  isBrowser() && toArray(entries).every(({ name }) => CLIENT_ONLY_PARAMS.has(name))
+);
+
+// Changes the URL without a navigation, so a modal doesn't wait for the server (Next syncs its useSearchParams with the
+// history API). It reads the current URL, not the state, so two calls in a row don't overwrite each other.
+const updateUrlSearchParams = (update: (searchParams: URLSearchParams) => void, replace?: boolean) => {
+  const { pathname, search, hash } = window.location;
+  const searchParams = new URLSearchParams(search);
+  const previous = searchParams.toString();
+  update(searchParams);
+  const current = searchParams.toString();
+  if (current === previous) {
+    return;
+  }
+  const url = `${pathname}${current ? `?${current}` : ''}${hash}`;
+  if (replace) {
+    window.history.replaceState(null, '', url);
+  } else {
+    window.history.pushState(null, '', url);
+  }
+};
+
 export const JukiRouterInitializer = (props: JukiRouterInitializerProps) => {
   
   const { routeParams, pushRoute, replaceRoute, reloadRoute, pathname, isLoadingRoute, ...router } = props;
@@ -115,6 +145,49 @@ export const JukiRouterInitializer = (props: JukiRouterInitializerProps) => {
     void _push({ pathname, searchParams: sp });
   }, [ router.searchParams, _searchParams, _push ]);
   
+  const {
+    appendSearchParams: appendRouterSearchParams,
+    setSearchParams: setRouterSearchParams,
+    deleteSearchParams: deleteRouterSearchParams,
+  } = router;
+  
+  const appendUrlSearchParams: AppendSearchParamsType = useCallback((entries, replace) => {
+    if (!isClientOnly(entries)) {
+      appendRouterSearchParams?.(entries, replace);
+      return;
+    }
+    updateUrlSearchParams((searchParams) => {
+      toArray(entries).forEach(({ name, value }) => searchParams.set(name, value));
+    }, replace);
+  }, [ appendRouterSearchParams ]);
+  
+  const setUrlSearchParams: SetSearchParamsType = useCallback((entries, replace) => {
+    if (!isClientOnly(entries)) {
+      setRouterSearchParams?.(entries, replace);
+      return;
+    }
+    updateUrlSearchParams((searchParams) => {
+      toArray(entries).forEach(({ name, value }) => {
+        searchParams.delete(name);
+        toArray(value).forEach(v => searchParams.append(name, v));
+      });
+    }, replace);
+  }, [ setRouterSearchParams ]);
+  
+  const deleteUrlSearchParams: DeleteSearchParamsType = useCallback((entries, replace) => {
+    if (!isClientOnly(entries)) {
+      deleteRouterSearchParams?.(entries, replace);
+      return;
+    }
+    updateUrlSearchParams((searchParams) => {
+      toArray(entries).forEach(({ name, value }) => {
+        const remaining = value !== undefined ? searchParams.getAll(name).filter(v => v !== value) : [];
+        searchParams.delete(name);
+        remaining.forEach(v => searchParams.append(name, v));
+      });
+    }, replace);
+  }, [ deleteRouterSearchParams ]);
+  
   const replaceProps = useRouterStore(state => state.replaceProps);
   
   useEffect(() => {
@@ -125,13 +198,28 @@ export const JukiRouterInitializer = (props: JukiRouterInitializerProps) => {
   
   useEffect(() => {
     replaceProps(
-      Object.values(router).filter(Boolean).length ? router as RouterContextInterface : {
+      Object.values(router).filter(Boolean).length ? {
+        ...router as RouterContextInterface,
+        appendSearchParams: appendUrlSearchParams,
+        setSearchParams: setUrlSearchParams,
+        deleteSearchParams: deleteUrlSearchParams,
+      } : {
         searchParams: _searchParams,
         appendSearchParams,
         deleteSearchParams,
         setSearchParams,
       });
-  }, [ _searchParams, appendSearchParams, deleteSearchParams, replaceProps, router, setSearchParams ]);
+  }, [
+    _searchParams,
+    appendSearchParams,
+    appendUrlSearchParams,
+    deleteSearchParams,
+    deleteUrlSearchParams,
+    replaceProps,
+    router,
+    setSearchParams,
+    setUrlSearchParams,
+  ]);
   
   useEffect(() => {
     replaceProps({ routeParams });
