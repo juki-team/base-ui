@@ -6,6 +6,8 @@ import {
   type ErrorResponse,
   HEADER_JUKI_FORWARDED_HOST,
 } from '@juki-team/commons';
+import { JUKI_SERVICE_V2_URL } from '../../constants/settings';
+import { isBrowser } from './commons';
 import { getAuthorizedRequest } from './fetch';
 
 const SERVER_REQUEST_TIMEOUT = 5000;
@@ -16,6 +18,19 @@ export interface ServerRequestContext {
   cookies: { getAll: () => { name: string; value: string }[] };
   timeout?: number;
 }
+
+/**
+ * The URL of an API endpoint for a request made from the server of a UI. With JUKI_SERVICE_V2_INTERNAL_URL (runtime, e.g.
+ * http://<api service>:3000/v2) it goes through the Docker network: a container may not reach the public domain of a
+ * service of its own host. Without it, or in the browser, the URL doesn't change.
+ */
+export const toServerApiUrl = (url: string): string => {
+  const internalUrl = typeof process !== 'undefined' ? process.env?.JUKI_SERVICE_V2_INTERNAL_URL : undefined;
+  if (isBrowser() || !internalUrl || !JUKI_SERVICE_V2_URL || !url.startsWith(JUKI_SERVICE_V2_URL)) {
+    return url;
+  }
+  return internalUrl.replace(/\/+$/, '') + url.slice(JUKI_SERVICE_V2_URL.replace(/\/+$/, '').length);
+};
 
 /**
  * GET from the server of a UI to the API with the host and the cookies of the visitor.
@@ -36,7 +51,7 @@ export const getServerRequest = async <T extends ContentResponse<unknown> | Cont
       .join('; ');
 
     return cleanRequest<T>(
-      await getAuthorizedRequest(encodeURI(url), {
+      await getAuthorizedRequest(encodeURI(toServerApiUrl(url)), {
         headers: {
           origin,
           referer: origin + '/',
